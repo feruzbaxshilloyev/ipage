@@ -1,0 +1,842 @@
+{% extends 'app/base.html' %}
+{% load static %}
+{% load humanize %}
+{% load about_extras %}
+
+{% block title %}Biz haqimizda – AgroHisob{% endblock %}
+
+{% block page_title %}Biz haqimizda{% endblock %}
+{% block page_description %}AgroHisob – monitoring va boshqaruv tizimi{% endblock %}
+
+{% block content %}
+<!-- Messages -->
+{% if messages %}
+<div class="messages-container mb-4">
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            <i class="fas
+                {% if message.tags == 'success' %}fa-check-circle
+                {% elif message.tags == 'error' %}fa-exclamation-circle
+                {% elif message.tags == 'warning' %}fa-exclamation-triangle
+                {% else %}fa-info-circle{% endif %} me-2">
+            </i>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="row">
+    <!-- Asosiy ma'lumotlar va reyting -->
+    <div class="col-lg-4 mb-4">
+        <div class="about-card">
+            <div class="about-header text-center">
+                <div class="about-logo mb-3">
+                    <i class="fas fa-leaf fa-4x" style="color: #8b5cf6;"></i>
+                </div>
+                <h2 class="fw-bold" style="color: #4c1d95;">AgroHisob</h2>
+                <p style="color: #6d28d9;">O'g'it savdosi va hisob-kitob tizimi</p>
+
+                <!-- O'rtacha reyting -->
+                <div class="average-rating my-4">
+                    <div class="display-3 fw-bold" style="color: #7c3aed;">{{ avg_rating|floatformat:1 }}</div>
+                    <div class="stars-display my-2">
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= avg_rating %}
+                                <i class="fas fa-star" style="color: #fbbf24;"></i>
+                            {% elif forloop.counter > avg_rating and forloop.counter|add:"-1" < avg_rating %}
+                                <i class="fas fa-star-half-alt" style="color: #fbbf24;"></i>
+                            {% else %}
+                                <i class="far fa-star" style="color: #fbbf24;"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <p style="color: #8b5cf6;">{{ total_ratings }} ta baho</p>
+                </div>
+            </div>
+
+            <div class="about-body p-4">
+                <h5 class="mb-3"><i class="fas fa-info-circle me-2" style="color: #7c3aed;"></i>Sayt haqida</h5>
+                <p style="color: #4b5563;">AgroHisob – fermerlar va o'g'it yetkazib beruvchilar uchun maxsus ishlab chiqilgan platforma. Bu tizim orqali siz:</p>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><i class="fas fa-check-circle me-2" style="color: #8b5cf6;"></i>Mahsulotlaringizni kuzatishingiz</li>
+                    <li class="mb-2"><i class="fas fa-check-circle me-2" style="color: #8b5cf6;"></i>Mijozlar bilan hisob-kitob qilishingiz</li>
+                    <li class="mb-2"><i class="fas fa-check-circle me-2" style="color: #8b5cf6;"></i>Hisobotlarni tahlil qilishingiz</li>
+                    <li class="mb-2"><i class="fas fa-check-circle me-2" style="color: #8b5cf6;"></i>To'lovlarni boshqarishingiz mumkin</li>
+                </ul>
+
+                <hr class="my-4" style="border-color: #e9d5ff;">
+
+                <!-- Reyting taqsimoti -->
+                <h5 class="mb-3">
+                    <i class="fas fa-chart-bar me-2" style="color: #7c3aed;"></i>Reyting taqsimoti
+                </h5>
+
+                {% for star, f, rn in r %}
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <div style="width:100px; color: #fbbf24; font-size:14px;">
+                        {{ star|stars }}
+                    </div>
+
+                    <div class="progress flex-grow-1" style="height:8px; background-color: #f3e8ff;">
+                        <div class="progress-bar" style="width: {{ f }}%; background: linear-gradient(90deg, #8b5cf6, #c084fc);"></div>
+                    </div>
+
+                    <div style="width:40px; text-align:right; color: #6b7280;">
+                        {{ rn }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sharhlar bo'limi -->
+    <div class="col-lg-8">
+        <div class="comments-card">
+            <div class="comments-header p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <h4 class="mb-0">
+                    <i class="fas fa-comments me-2" style="color: #7c3aed;"></i>
+                    Sharhlar ({{ total_comments }})
+                </h4>
+
+                {% if user.is_authenticated %}
+                <button class="btn" style="background: linear-gradient(135deg, #8b5cf6, #c084fc); color: white; border: none; padding: 10px 20px; border-radius: 50px;" data-bs-toggle="modal" data-bs-target="#addCommentModal">
+                    <i class="fas fa-plus me-2"></i>Shaxsiy fikr bildirish
+                </button>
+                {% else %}
+                <a href="{% url 'ac:login' %}?next={{ request.path }}" class="btn" style="border: 2px solid #8b5cf6; color: #8b5cf6; background: transparent; padding: 10px 20px; border-radius: 50px;">
+                    <i class="fas fa-sign-in-alt me-2"></i>Fikr bildirish
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="comments-body p-4">
+                <!-- Filtrlar -->
+                <div class="filters mb-4 d-flex gap-2 flex-wrap">
+                    <button class="btn btn-sm {% if filter == 'newest' %}'style='background: linear-gradient(135deg, #8b5cf6, #c084fc); color: white; border: none;'{% else %}'style='border: 1px solid #8b5cf6; color: #8b5cf6; background: transparent;'{% endif %}"
+                            onclick="window.location.href='?filter=newest'">
+                        Eng yangi
+                    </button>
+                    <button class="btn btn-sm {% if filter == 'popular' %}'style='background: linear-gradient(135deg, #8b5cf6, #c084fc); color: white; border: none;'{% else %}'style='border: 1px solid #8b5cf6; color: #8b5cf6; background: transparent;'{% endif %}"
+                            onclick="window.location.href='?filter=popular'">
+                        Eng mashhur
+                    </button>
+                    <button class="btn btn-sm {% if filter == 'rated' %}'style='background: linear-gradient(135deg, #8b5cf6, #c084fc); color: white; border: none;'{% else %}'style='border: 1px solid #8b5cf6; color: #8b5cf6; background: transparent;'{% endif %}"
+                            onclick="window.location.href='?filter=rated'">
+                        Yuqori baholi
+                    </button>
+                </div>
+
+                <!-- Sharhlar ro'yxati -->
+                <div class="comments-list">
+                    {% for comment in comments %}
+                    {% if comment.is_pin %}
+                    <div class="comment-item mb-4" id="comment-{{ comment.id }}">
+                        <div class="comment-header d-flex align-items-center mb-2">
+                            <div class="comment-avatar me-3">
+                                {% if comment.user and comment.user.profile and comment.user.profile.avatar %}
+                                    <img src="{{ comment.user.profile.avatar.url }}" class="rounded-circle" width="40" height="40">
+                                {% else %}
+                                    <div class="avatar-placeholder rounded-circle d-flex align-items-center justify-content-center"
+                                         style="width: 40px; height: 40px; background: linear-gradient(135deg, #8b5cf6, #c084fc); color: white;">
+                                        {{ comment.author_name|first|upper }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="comment-meta flex-grow-1">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <strong style="color: #4c1d95;">{{ comment.author_name }}</strong>
+                                    <small class="text-muted">{{ comment.created_at|naturaltime }}</small>
+                                    {% if comment.updated_at != comment.created_at %}
+                                    <small class="text-muted">(tahrirlangan)</small>
+                                    {% endif %}
+                                    <small style="color: #8b5cf6;"><i class="fas fa-bookmark"></i> Pin</small>
+                                </div>
+                                {% if comment.rating %}
+                                <div class="comment-rating">
+                                    {% for i in "12345"|make_list %}
+                                        {% if forloop.counter <= comment.rating %}
+                                            <i class="fas fa-star" style="color: #fbbf24;"></i>
+                                        {% else %}
+                                            <i class="far fa-star" style="color: #fbbf24;"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Tahrirlash/O'chirish tugmalari (faqat o'z sharhi uchun) -->
+                            {% if comment.user == request.user %}
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-link text-secondary" data-bs-toggle="dropdown">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'ac:edit_comment' comment.id %}">
+                                            <i class="fas fa-edit me-2" style="color: #8b5cf6;"></i>Tahrirlash
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-danger" href="{% url 'ac:delete_comment' comment.id %}">
+                                            <i class="fas fa-trash-alt me-2 text-danger"></i>O'chirish
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="comment-content ms-5 mb-2">
+                            <p style="color: #4b5563;">{{ comment.comment|linebreaksbr }}</p>
+                        </div>
+
+                        <div class="comment-actions ms-5 d-flex align-items-center gap-3 flex-wrap">
+                            <button class="btn btn-sm btn-link like-btn" data-comment="{{ comment.id }}" style="color: #6b7280;">
+                                <i class="far fa-thumbs-up me-1" style="color: #8b5cf6;"></i> {{ comment.likes }}
+                            </button>
+                            <button class="btn btn-sm btn-link dislike-btn" data-comment="{{ comment.id }}" style="color: #6b7280;">
+                                <i class="far fa-thumbs-down me-1" style="color: #8b5cf6;"></i> {{ comment.dislikes }}
+                            </button>
+                            <button class="btn btn-sm btn-link reply-toggle" data-comment="{{ comment.id }}" style="color: #7c3aed;">
+                                <i class="far fa-comment me-1"></i> Javob yozish
+                            </button>
+
+                            {% if comment.reply_count > 0 %}
+                            <button class="btn btn-sm btn-link view-replies" data-comment="{{ comment.id }}" style="color: #8b5cf6;">
+                                <i class="far fa-eye me-1"></i> Javoblarni ko'rish ({{ comment.reply_count }})
+                            </button>
+                            {% endif %}
+                        </div>
+
+                        <!-- Javob yozish formasi (yashirin) -->
+                        <div class="reply-form ms-5 mt-3" id="reply-form-{{ comment.id }}" style="display: none;">
+                            <form class="reply-form-submit" data-parent="{{ comment.id }}">
+                                {% csrf_token %}
+                                <div class="input-group">
+                                    <input type="text" name="content" class="form-control" placeholder="Javob yozish..." required>
+                                    <button class="btn" type="submit" style="background: linear-gradient(135deg, #8b5cf6, #c084fc); color: white; border: none;">Yuborish</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Javoblar ro'yxati (yashirin) -->
+                        <div class="replies-list ms-5 mt-3" id="replies-{{ comment.id }}" style="display: none;">
+                            {% for reply in comment.replies.all %}
+                            <div class="reply-item mb-3" id="reply-{{ reply.id }}">
+                                <div class="d-flex align-items-center mb-1 flex-wrap">
+                                    <div class="reply-avatar me-2">
+                                        {% if reply.user and reply.user.profile and reply.user.profile.avatar %}
+                                            <img src="{{ reply.user.profile.avatar.url }}" class="rounded-circle" width="30" height="30">
+                                        {% else %}
+                                            <div class="avatar-placeholder rounded-circle d-flex align-items-center justify-content-center"
+                                                 style="width: 30px; height: 30px; font-size: 12px; background: linear-gradient(135deg, #c084fc, #e9d5ff); color: #4c1d95;">
+                                                {{ reply.author_name|first|upper }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <strong class="me-2" style="color: #4c1d95;">{{ reply.author_name }}</strong>
+                                    <small class="text-muted">{{ reply.created_at|naturaltime }}</small>
+                                </div>
+                                <p class="ms-4 mb-1" style="color: #6b7280;">{{ reply.content|linebreaksbr }}</p>
+                                <div class="reply-actions ms-4">
+                                    <button class="btn btn-sm btn-link like-btn small" data-reply="{{ reply.id }}" style="color: #6b7280;">
+                                        <i class="far fa-thumbs-up me-1" style="color: #8b5cf6;"></i> {{ reply.likes }}
+                                    </button>
+                                    <button class="btn btn-sm btn-link dislike-btn small" data-reply="{{ reply.id }}" style="color: #6b7280;">
+                                        <i class="far fa-thumbs-down me-1" style="color: #8b5cf6;"></i> {{ reply.dislikes }}
+                                    </button>
+                                </div>
+                                {% if comment.user == request.user %}
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-link text-secondary" data-bs-toggle="dropdown">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'ac:edit_comment' reply.id %}">
+                                            <i class="fas fa-edit me-2" style="color: #8b5cf6;"></i>Tahrirlash
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-danger" href="{% url 'ac:delete_comment' reply.id %}">
+                                            <i class="fas fa-trash-alt me-2 text-danger"></i>O'chirish
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                            {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                    {% for comment in comments %}
+                    {% if not comment.is_pin %}
+                    <div class="comment-item mb-4" id="comment-{{ comment.id }}">
+                        <div class="comment-header d-flex align-items-center mb-2">
+                            <div class="comment-avatar me-3">
+                                {% if comment.user and comment.user.profile and comment.user.profile.avatar %}
+                                    <img src="{{ comment.user.profile.avatar.url }}" class="rounded-circle" width="40" height="40">
+                                {% else %}
+                                    <div class="avatar-placeholder rounded-circle d-flex align-items-center justify-content-center"
+                                         style="width: 40px; height: 40px; background: linear-gradient(135deg, #8b5cf6, #c084fc); color: white;">
+                                        {{ comment.author_name|first|upper }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="comment-meta flex-grow-1">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <strong style="color: #4c1d95;">{{ comment.author_name }}</strong>
+                                    <small class="text-muted">{{ comment.created_at|naturaltime }}</small>
+                                    {% if comment.updated_at != comment.created_at %}
+                                    <small class="text-muted">(tahrirlangan)</small>
+                                    {% endif %}
+                                </div>
+                                {% if comment.rating %}
+                                <div class="comment-rating">
+                                    {% for i in "12345"|make_list %}
+                                        {% if forloop.counter <= comment.rating %}
+                                            <i class="fas fa-star" style="color: #fbbf24;"></i>
+                                        {% else %}
+                                            <i class="far fa-star" style="color: #fbbf24;"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Tahrirlash/O'chirish tugmalari (faqat o'z sharhi uchun) -->
+                            {% if comment.user == request.user %}
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-link text-secondary" data-bs-toggle="dropdown">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'ac:edit_comment' comment.id %}">
+                                            <i class="fas fa-edit me-2" style="color: #8b5cf6;"></i>Tahrirlash
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-danger" href="{% url 'ac:delete_comment' comment.id %}">
+                                            <i class="fas fa-trash-alt me-2 text-danger"></i>O'chirish
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="comment-content ms-5 mb-2">
+                            <p style="color: #4b5563;">{{ comment.content|linebreaksbr }}</p>
+                        </div>
+
+                        <div class="comment-actions ms-5 d-flex align-items-center gap-3 flex-wrap">
+                            <button class="btn btn-sm btn-link like-btn" data-comment="{{ comment.id }}" style="color: #6b7280;">
+                                <i class="far fa-thumbs-up me-1" style="color: #8b5cf6;"></i> {{ comment.likes }}
+                            </button>
+                            <button class="btn btn-sm btn-link dislike-btn" data-comment="{{ comment.id }}" style="color: #6b7280;">
+                                <i class="far fa-thumbs-down me-1" style="color: #8b5cf6;"></i> {{ comment.dislikes }}
+                            </button>
+                            <button class="btn btn-sm btn-link reply-toggle" data-comment="{{ comment.id }}" style="color: #7c3aed;">
+                                <i class="far fa-comment me-1"></i> Javob yozish
+                            </button>
+
+                            {% if comment.reply_count > 0 %}
+                            <button class="btn btn-sm btn-link view-replies" data-comment="{{ comment.id }}" style="color: #8b5cf6;">
+                                <i class="far fa-eye me-1"></i> Javoblarni ko'rish ({{ comment.reply_count }})
+                            </button>
+                            {% endif %}
+                        </div>
+
+                        <!-- Javob yozish formasi (yashirin) -->
+                        <div class="reply-form ms-5 mt-3" id="reply-form-{{ comment.id }}" style="display: none;">
+                            <form class="reply-form-submit" data-parent="{{ comment.id }}">
+                                {% csrf_token %}
+                                <div class="input-group">
+                                    <input type="text" name="content" class="form-control" placeholder="Javob yozish..." required>
+                                    <button class="btn" type="submit" style="background: linear-gradient(135deg, #8b5cf6, #c084fc); color: white; border: none;">Yuborish</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Javoblar ro'yxati (yashirin) -->
+                        <div class="replies-list ms-5 mt-3" id="replies-{{ comment.id }}" style="display: none;">
+                            {% for reply in comment.replies.all %}
+                            <div class="reply-item mb-3" id="reply-{{ reply.id }}">
+                                <div class="d-flex align-items-center mb-1 flex-wrap">
+                                    <div class="reply-avatar me-2">
+                                        {% if reply.user and reply.user.profile and reply.user.profile.avatar %}
+                                            <img src="{{ reply.user.profile.avatar.url }}" class="rounded-circle" width="30" height="30">
+                                        {% else %}
+                                            <div class="avatar-placeholder rounded-circle d-flex align-items-center justify-content-center"
+                                                 style="width: 30px; height: 30px; font-size: 12px; background: linear-gradient(135deg, #c084fc, #e9d5ff); color: #4c1d95;">
+                                                {{ reply.author_name|first|upper }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                    <strong class="me-2" style="color: #4c1d95;">{{ reply.author_name }}</strong>
+                                    <small class="text-muted">{{ reply.created_at|naturaltime }}</small>
+                                </div>
+                                <p class="ms-4 mb-1" style="color: #6b7280;">{{ reply.content|linebreaksbr }}</p>
+                                <div class="reply-actions ms-4">
+                                    <button class="btn btn-sm btn-link like-btn small" data-reply="{{ reply.id }}" style="color: #6b7280;">
+                                        <i class="far fa-thumbs-up me-1" style="color: #8b5cf6;"></i> {{ reply.likes }}
+                                    </button>
+                                    <button class="btn btn-sm btn-link dislike-btn small" data-reply="{{ reply.id }}" style="color: #6b7280;">
+                                        <i class="far fa-thumbs-down me-1" style="color: #8b5cf6;"></i> {{ reply.dislikes }}
+                                    </button>
+                                </div>
+                                {% if comment.user == request.user %}
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-link text-secondary" data-bs-toggle="dropdown">
+                                    <i class="fas fa-ellipsis-v"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item" href="{% url 'ac:edit_comment' reply.id %}">
+                                            <i class="fas fa-edit me-2" style="color: #8b5cf6;"></i>Tahrirlash
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item text-danger" href="{% url 'ac:delete_comment' reply.id %}">
+                                            <i class="fas fa-trash-alt me-2 text-danger"></i>O'chirish
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
+                            {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% empty %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-comment-slash fa-3x mb-3" style="color: #cbd5e1;"></i>
+                        <h5 style="color: #4c1d95;">Hozircha sharhlar yo'q</h5>
+                        <p style="color: #8b5cf6;">Birinchi bo'lib fikr bildiring!</p>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if comments.paginator.num_pages > 1 %}
+                <nav class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if comments.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ comments.previous_page_number }}&filter={{ filter }}" style="color: #8b5cf6; border-color: #e9d5ff;">«</a>
+                        </li>
+                        {% endif %}
+
+                        {% for i in comments.paginator.page_range %}
+                            {% if comments.number == i %}
+                            <li class="page-item active">
+                                <span class="page-link" style="background: linear-gradient(135deg, #8b5cf6, #c084fc); border: none;">{{ i }}</span>
+                            </li>
+                            {% elif i > comments.number|add:'-3' and i < comments.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ i }}&filter={{ filter }}" style="color: #8b5cf6; border-color: #e9d5ff;">{{ i }}</a>
+                            </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if comments.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ comments.next_page_number }}&filter={{ filter }}" style="color: #8b5cf6; border-color: #e9d5ff;">»</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Sharh qo'shish modali -->
+<div class="modal fade" id="addCommentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header" style="background: linear-gradient(135deg, #8b5cf6, #c084fc); color: white; border: none;">
+                <h5 class="modal-title"><i class="fas fa-star me-2"></i>Shaxsiy fikr bildirish</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addCommentForm">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label class="form-label" style="color: #4c1d95; font-weight: 600;">Baholash</label>
+                        <div class="rating-stars">
+                            <i class="far fa-star fa-2x star-rating" data-value="1" style="color: #d1d5db; cursor: pointer;"></i>
+                            <i class="far fa-star fa-2x star-rating" data-value="2" style="color: #d1d5db; cursor: pointer;"></i>
+                            <i class="far fa-star fa-2x star-rating" data-value="3" style="color: #d1d5db; cursor: pointer;"></i>
+                            <i class="far fa-star fa-2x star-rating" data-value="4" style="color: #d1d5db; cursor: pointer;"></i>
+                            <i class="far fa-star fa-2x star-rating" data-value="5" style="color: #d1d5db; cursor: pointer;"></i>
+                        </div>
+                        <input type="hidden" name="rating" id="ratingValue">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" style="color: #4c1d95; font-weight: 600;">Fikringiz</label>
+                        <textarea name="content" class="form-control" rows="4" required style="border-color: #e9d5ff;"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer" style="border-top-color: #e9d5ff;">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="background: #e5e7eb; color: #4b5563; border: none;">Bekor qilish</button>
+                <button type="button" class="btn" id="submitComment" style="background: linear-gradient(135deg, #8b5cf6, #c084fc); color: white; border: none;">Yuborish</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .about-card {
+        background: #ffffff;
+        border-radius: 24px;
+        border: 1px solid #f3e8ff;
+        overflow: hidden;
+        position: sticky;
+        top: 20px;
+        box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.1);
+    }
+
+    .about-header {
+        background: linear-gradient(145deg, #f5f0ff, #f3e8ff);
+        padding: 30px;
+        border-bottom: 1px solid #e9d5ff;
+    }
+
+    .about-body {
+        background: #ffffff;
+    }
+
+    .comments-card {
+        background: white;
+        border-radius: 24px;
+        border: 1px solid #f3e8ff;
+        overflow: hidden;
+        box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.1);
+    }
+
+    .comments-header {
+        background: linear-gradient(145deg, #f5f0ff, #f3e8ff);
+        border-bottom: 1px solid #e9d5ff;
+    }
+
+    .avatar-placeholder {
+        font-weight: 600;
+    }
+
+    .comment-item {
+        border-bottom: 1px solid #f3e8ff;
+        padding-bottom: 20px;
+    }
+
+    .comment-item:last-child {
+        border-bottom: none;
+    }
+
+    .replies-list {
+        border-left: 2px solid #e9d5ff;
+        padding-left: 20px;
+        margin-top: 15px;
+    }
+
+    .reply-item {
+        border-bottom: 1px dashed #f3e8ff;
+        padding-bottom: 15px;
+        margin-bottom: 15px;
+    }
+
+    .reply-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+    .rating-stars {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        padding: 10px;
+        background: #faf5ff;
+        border-radius: 50px;
+    }
+
+    .star-rating.fas,
+    .star-rating.active {
+        color: #fbbf24 !important;
+    }
+
+    .btn-link {
+        text-decoration: none;
+        font-size: 0.9rem;
+    }
+
+    .btn-link:hover {
+        text-decoration: underline;
+    }
+
+    .progress-bar {
+        background: linear-gradient(90deg, #8b5cf6, #c084fc);
+        border-radius: 20px;
+    }
+
+    @media (max-width: 768px) {
+        .about-card {
+            position: static;
+            margin-bottom: 20px;
+        }
+
+        .comments-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .reply-form .input-group {
+            flex-direction: column;
+        }
+
+        .reply-form .input-group input {
+            border-radius: 20px !important;
+            margin-bottom: 10px;
+        }
+
+        .reply-form .input-group button {
+            border-radius: 20px !important;
+            width: 100%;
+        }
+
+        .comment-actions {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // ==================== YULDUZLAR BILAN BAHOLASH ====================
+        const stars = document.querySelectorAll('.star-rating');
+        const ratingInput = document.getElementById('ratingValue');
+
+        if (stars.length > 0) {
+            stars.forEach(star => {
+                star.addEventListener('mouseenter', function() {
+                    const value = this.dataset.value;
+                    highlightStars(value);
+                });
+
+                star.addEventListener('mouseleave', function() {
+                    const currentValue = ratingInput.value;
+                    if (currentValue) {
+                        highlightStars(currentValue);
+                    } else {
+                        resetStars();
+                    }
+                });
+
+                star.addEventListener('click', function() {
+                    const value = this.dataset.value;
+                    ratingInput.value = value;
+                    highlightStars(value);
+                });
+            });
+        }
+
+        function highlightStars(value) {
+            stars.forEach(star => {
+                if (star.dataset.value <= value) {
+                    star.classList.remove('far');
+                    star.classList.add('fas');
+                } else {
+                    star.classList.remove('fas');
+                    star.classList.add('far');
+                }
+            });
+        }
+
+        function resetStars() {
+            stars.forEach(star => {
+                star.classList.remove('fas');
+                star.classList.add('far');
+            });
+        }
+
+        // ==================== SHARH QO'SHISH ====================
+        document.getElementById('submitComment')?.addEventListener('click', function() {
+            const form = document.getElementById('addCommentForm');
+            const formData = new FormData(form);
+
+            fetch('/account/add-comment/', {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': formData.get('csrfmiddlewaretoken'),
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.error || 'Xatolik yuz berdi');
+                }
+            })
+            .catch(error => {
+                console.error('Xatolik:', error);
+                alert('Tarmoq xatoligi yuz berdi');
+            });
+        });
+
+        // ==================== REPLY TOGGLE ====================
+        document.querySelectorAll('.reply-toggle').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const commentId = this.dataset.comment;
+                const form = document.getElementById(`reply-form-${commentId}`);
+                if (form) {
+                    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+                }
+            });
+        });
+
+        // ==================== VIEW REPLIES TOGGLE ====================
+        document.querySelectorAll('.view-replies').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const commentId = this.dataset.comment;
+                const replies = document.getElementById(`replies-${commentId}`);
+
+                if (replies) {
+                    const isHidden = replies.style.display === 'none';
+                    replies.style.display = isHidden ? 'block' : 'none';
+
+                    if (isHidden) {
+                        this.innerHTML = '<i class="far fa-eye-slash me-1"></i> Javoblarni yashirish (' + replies.children.length + ')';
+                    } else {
+                        this.innerHTML = '<i class="far fa-eye me-1"></i> Javoblarni ko\'rish (' + replies.children.length + ')';
+                    }
+                }
+            });
+        });
+
+        // ==================== REPLY SUBMIT ====================
+        document.querySelectorAll('.reply-form-submit').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+
+                const parentId = this.dataset.parent;
+                const input = this.querySelector('input[name="content"]');
+
+                if (!input) {
+                    alert('Xatolik: input topilmadi');
+                    return;
+                }
+
+                const content = input.value.trim();
+
+                if (!content) {
+                    alert('Javob matnini kiriting');
+                    return;
+                }
+
+                // Loading holati
+                const submitBtn = this.querySelector('button[type="submit"]');
+                const originalText = submitBtn.innerHTML;
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+                fetch('/account/add-reply/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({
+                        parent_id: parentId,
+                        content: content
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert(data.error || 'Xatolik yuz berdi');
+                        submitBtn.disabled = false;
+                        submitBtn.innerHTML = originalText;
+                    }
+                })
+                .catch(error => {
+                    console.error('Xatolik:', error);
+                    alert('Tarmoq xatoligi yuz berdi');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                });
+            });
+        });
+
+        // ==================== LIKE/DISLIKE ====================
+        document.querySelectorAll('.like-btn, .dislike-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+
+                const isLike = this.classList.contains('like-btn');
+                const commentId = this.dataset.comment;
+                const replyId = this.dataset.reply;
+
+                let url = '/account/';
+                if (commentId) {
+                    url += `comment/${commentId}/${isLike ? 'like' : 'dislike'}/`;
+                } else if (replyId) {
+                    url += `reply/${replyId}/${isLike ? 'like' : 'dislike'}/`;
+                } else {
+                    return;
+                }
+
+                const originalText = this.innerHTML;
+                this.disabled = true;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+
+                fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Sonni yangilash
+                        const countSpan = this.querySelector('span') || this;
+                        countSpan.innerHTML = data.count;
+
+                        // Eski holatni yangilash (agar kerak bo'lsa)
+                        if (data.action === 'changed') {
+                            // Qarama-qarshi tugmani ham yangilash kerak
+                        }
+                    } else {
+                        alert(data.error || 'Xatolik yuz berdi');
+                    }
+                })
+                .catch(error => {
+                    console.error('Xatolik:', error);
+                    alert('Tarmoq xatoligi yuz berdi');
+                })
+                .finally(() => {
+                    this.disabled = false;
+                    this.innerHTML = originalText;
+                });
+            });
+        });
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,1322 @@
+{% extends 'app/base.html' %}
+{% load static %}
+
+{% block title %}Theme yaratish | iPage.uz{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Clash+Display:wght@400;500;600;700&family=Sentient:wght@400;500;600;700&display=swap');
+
+    :root {
+        --primary: #6366f1;
+        --primary-dark: #4f46e5;
+        --secondary: #8b5cf6;
+        --accent: #ec4899;
+        --bg-dark: #0a0c10;
+        --bg-card: rgba(15, 23, 42, 0.6);
+        --glass-border: rgba(255, 255, 255, 0.08);
+        --glass-blur: blur(16px);
+        --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background: #0a0c10;
+        min-height: 100vh;
+        font-family: 'Outfit', sans-serif;
+    }
+
+    /* Animated background */
+    .animated-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        background: radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 70%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                    linear-gradient(135deg, #0a0c10 0%, #1a1f2e 100%);
+    }
+
+    .theme-container {
+        max-width: 1400px;
+        margin: 2rem auto;
+        padding: 1.5rem;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Glassmorphism card */
+    .theme-card {
+        background: rgba(15, 23, 42, 0.7);
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+        border-radius: 48px;
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow-xl);
+        padding: 2.5rem;
+        color: white;
+    }
+
+    /* Header */
+    .theme-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    .theme-title h1 {
+        font-size: 3rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #fff, #a5b4fc, #c084fc);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.5rem;
+        letter-spacing: -1px;
+        font-family: 'Clash Display', sans-serif;
+    }
+
+    .theme-title p {
+        color: #94a3b8;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .btn-back {
+        background: rgba(255, 255, 255, 0.05);
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 100px;
+        text-decoration: none;
+        font-weight: 500;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        backdrop-filter: blur(8px);
+        font-size: 1rem;
+    }
+
+    .btn-back:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateX(-5px);
+        border-color: var(--primary);
+    }
+
+    /* Mode toggle */
+    .mode-toggle {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        background: rgba(0, 0, 0, 0.3);
+        padding: 0.5rem;
+        border-radius: 100px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        width: fit-content;
+    }
+
+    .mode-btn {
+        padding: 0.8rem 2rem;
+        border-radius: 100px;
+        border: none;
+        background: transparent;
+        color: #94a3b8;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .mode-btn.active {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+    }
+
+    .mode-btn i {
+        font-size: 1.1rem;
+    }
+
+    /* Grid layout */
+    .theme-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 2.5rem;
+    }
+
+    /* Paste panel */
+    .paste-panel {
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 32px;
+        padding: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        margin-bottom: 2rem;
+        backdrop-filter: blur(10px);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .paste-panel.hidden {
+        display: none;
+    }
+
+    .paste-panel label {
+        display: block;
+        margin-bottom: 1.2rem;
+        font-weight: 600;
+        color: white;
+        font-size: 1.2rem;
+        letter-spacing: 0.3px;
+    }
+
+    .paste-panel label i {
+        color: var(--primary);
+        margin-right: 0.8rem;
+        background: rgba(99, 102, 241, 0.2);
+        padding: 0.5rem;
+        border-radius: 12px;
+    }
+
+    .paste-textarea {
+        width: 100%;
+        padding: 1.5rem;
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        color: white;
+        font-family: 'Space Grotesk', monospace;
+        font-size: 1rem;
+        line-height: 1.8;
+        resize: vertical;
+        min-height: 180px;
+        transition: all 0.3s ease;
+    }
+
+    .paste-textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: rgba(0, 0, 0, 0.5);
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+    }
+
+    .paste-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-paste {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 40px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-paste-outline {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: none;
+    }
+
+    .btn-paste:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 30px -5px rgba(99, 102, 241, 0.5);
+    }
+
+    /* Form panel */
+    .form-panel {
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 32px;
+        padding: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .form-panel.hidden {
+        display: none;
+    }
+
+    .form-group {
+        margin-bottom: 1.8rem;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 0.8rem;
+        font-weight: 500;
+        color: #e2e8f0;
+        font-size: 0.95rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .form-group label i {
+        color: var(--primary);
+        margin-right: 0.5rem;
+        width: 20px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 1rem 1.2rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        color: white;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:hover {
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+    }
+
+    /* Color inputs */
+    .color-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    .color-item {
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 20px;
+        padding: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .color-preview {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 0.5rem;
+    }
+
+    input[type="color"] {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        cursor: pointer;
+        background: transparent;
+    }
+
+    .color-hex {
+        font-family: 'Space Grotesk', monospace;
+        color: #94a3b8;
+        font-size: 0.9rem;
+    }
+
+    /* Background image section */
+    .bg-image-section {
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .bg-image-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .bg-image-option {
+        aspect-ratio: 16/9;
+        border-radius: 16px;
+        overflow: hidden;
+        cursor: pointer;
+        border: 2px solid transparent;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .bg-image-option:hover {
+        transform: scale(1.05);
+    }
+
+    .bg-image-option.selected {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.3);
+    }
+
+    .bg-image-option img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .bg-image-option .overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 0.5rem;
+        background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+        color: white;
+        font-size: 0.8rem;
+        text-align: center;
+    }
+
+    .bg-upload-btn {
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px dashed rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-top: 1rem;
+    }
+
+    .bg-upload-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: var(--primary);
+    }
+
+    /* Preview panel */
+    .preview-panel {
+        background: rgba(0, 0, 0, 0.3);
+        border-radius: 32px;
+        padding: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        position: sticky;
+        top: 2rem;
+        backdrop-filter: blur(16px);
+    }
+
+    .preview-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .preview-header h3 {
+        color: white;
+        font-size: 1.4rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    .preview-badge {
+        background: rgba(99, 102, 241, 0.2);
+        padding: 0.5rem 1.2rem;
+        border-radius: 40px;
+        font-size: 0.85rem;
+        border: 1px solid var(--primary);
+        color: #a5b4fc;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* Live preview box */
+    .preview-box {
+        border-radius: 28px;
+        padding: 2.5rem 2rem;
+        color: white;
+        box-shadow: var(--shadow-xl);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        min-height: 500px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .preview-box.with-bg-image {
+        background-size: cover !important;
+        background-position: center !important;
+    }
+
+    .preview-box::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: inherit;
+        filter: blur(0px);
+        transition: filter 0.3s ease;
+        z-index: 0;
+    }
+
+    .preview-box > * {
+        position: relative;
+        z-index: 1;
+    }
+
+    .preview-avatar {
+        width: 100px;
+        height: 100px;
+        margin: 0 auto 1.5rem;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 4px solid rgba(255, 255, 255, 0.2);
+        font-size: 2.5rem;
+        backdrop-filter: blur(5px);
+    }
+
+    .preview-name {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .preview-name h4 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 0.3rem;
+        letter-spacing: -0.5px;
+    }
+
+    .preview-name p {
+        opacity: 0.8;
+        font-size: 1rem;
+    }
+
+    .preview-links {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .preview-link-item {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 20px;
+        padding: 1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1.2rem;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(5px);
+    }
+
+    .preview-link-item:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: translateX(8px);
+    }
+
+    .preview-link-icon {
+        width: 48px;
+        height: 48px;
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .preview-link-text {
+        flex: 1;
+    }
+
+    .preview-link-text strong {
+        display: block;
+        font-size: 1.1rem;
+        margin-bottom: 0.2rem;
+    }
+
+    .preview-link-text small {
+        opacity: 0.6;
+        font-size: 0.85rem;
+    }
+
+    /* Action buttons */
+    .action-buttons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        margin-top: 3rem;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 1.2rem 2.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        box-shadow: 0 15px 30px -8px rgba(99, 102, 241, 0.5);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-primary::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+        transform: rotate(45deg);
+        animation: shimmer 3s infinite;
+    }
+
+    @keyframes shimmer {
+        0% { transform: translateX(-100%) rotate(45deg); }
+        100% { transform: translateX(100%) rotate(45deg); }
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 40px -8px rgba(99, 102, 241, 0.7);
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.05);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateY(-3px);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+        .theme-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .theme-container {
+            padding: 1rem;
+        }
+
+        .theme-card {
+            padding: 1.5rem;
+        }
+
+        .color-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .bg-image-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+</style>
+
+<div class="animated-bg"></div>
+
+<div class="theme-container">
+    <div class="theme-card">
+        <!-- Header -->
+        <div class="theme-header">
+            <div class="theme-title">
+                <h1>🎨 Theme yaratish</h1>
+                <p>
+                    <i class="fas fa-sparkles" style="color: var(--primary);"></i>
+                    O'zingizning unique profilingiz uchun theme yarating
+                </p>
+            </div>
+            <a href="{% url 'app:dashboard' %}" class="btn-back">
+                <i class="fas fa-arrow-left"></i>
+                Dashboardga qaytish
+            </a>
+        </div>
+
+        <!-- Mode Toggle -->
+        <div class="mode-toggle">
+            <button type="button" class="mode-btn active" id="manualModeBtn">
+                <i class="fas fa-palette"></i>
+                Manual sozlash
+            </button>
+            <button type="button" class="mode-btn" id="pasteModeBtn">
+                <i class="fas fa-paste"></i>
+                Nusxadan foydalanish
+            </button>
+        </div>
+
+        <!-- Main Grid -->
+        <div class="theme-grid">
+            <!-- Left side -->
+            <div>
+                <!-- Paste Panel -->
+                <div class="paste-panel hidden" id="pastePanel">
+                    <label>
+                        <i class="fas fa-paste"></i>
+                        Nusxa olingan ranglarni pastga qo'ying
+                    </label>
+                    <textarea
+                        id="pasteColorsInput"
+                        class="paste-textarea"
+                        placeholder="primary_color=#6366f1
+secondary_color=#8b5cf6
+background_color=#0a0c10
+text_color=#ffffff
+font_family=Outfit
+card_style=glass
+background_image=abstract"
+                    ></textarea>
+
+                    <div class="paste-actions">
+                        <button type="button" class="btn-paste" id="applyPasteBtn">
+                            <i class="fas fa-check-circle"></i>
+                            Ranglarni qo'llash
+                        </button>
+                        <button type="button" class="btn-paste btn-paste-outline" id="clearPasteBtn">
+                            <i class="fas fa-times-circle"></i>
+                            Tozalash
+                        </button>
+                        <button type="button" class="btn-paste btn-paste-outline" id="examplePasteBtn">
+                            <i class="fas fa-code"></i>
+                            Misol
+                        </button>
+                    </div>
+
+                    <div id="pasteSuccessMessage" style="background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.3); color: #4ade80; padding: 1rem; border-radius: 40px; margin-top: 1rem; display: none; align-items: center; gap: 0.8rem;">
+                        <i class="fas fa-check-circle"></i>
+                        Ranglar muvaffaqiyatli qo'llandi!
+                    </div>
+
+                    <div style="color: #94a3b8; font-size: 0.9rem; margin-top: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-info-circle" style="color: var(--primary);"></i>
+                        Format: kalit=qiymat (har bir qatorga bittadan)
+                    </div>
+                </div>
+
+                <!-- Form Panel -->
+                <div class="form-panel" id="formPanel">
+                    <form method="post" id="themeForm" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <!-- Theme Name -->
+                        <div class="form-group">
+                            <label for="{{ form.theme_name.id_for_label }}">
+                                <i class="fas fa-tag"></i>Theme nomi
+                            </label>
+                            {{ form.theme_name }}
+                        </div>
+
+                        <!-- Card Style -->
+                        <div class="form-group">
+                            <label for="{{ form.card_style.id_for_label }}">
+                                <i class="fas fa-layer-group"></i>Karta uslubi
+                            </label>
+                            {{ form.card_style }}
+                        </div>
+
+                        <!-- Colors -->
+                        <div class="color-grid">
+                            <div class="color-item">
+                                <label style="margin-bottom: 0.5rem;">Asosiy rang</label>
+                                <div class="color-preview">
+                                    {{ form.primary_color }}
+                                    <span class="color-hex" id="primaryColorValue">{{ form.primary_color.value|default:"#6366f1" }}</span>
+                                </div>
+                            </div>
+
+                            <div class="color-item">
+                                <label style="margin-bottom: 0.5rem;">Ikkinchi rang</label>
+                                <div class="color-preview">
+                                    {{ form.secondary_color }}
+                                    <span class="color-hex" id="secondaryColorValue">{{ form.secondary_color.value|default:"#8b5cf6" }}</span>
+                                </div>
+                            </div>
+
+                            <div class="color-item">
+                                <label style="margin-bottom: 0.5rem;">Orqa fon rangi</label>
+                                <div class="color-preview">
+                                    {{ form.background_color }}
+                                    <span class="color-hex" id="backgroundColorValue">{{ form.background_color.value|default:"#0a0c10" }}</span>
+                                </div>
+                            </div>
+
+                            <div class="color-item">
+                                <label style="margin-bottom: 0.5rem;">Matn rangi</label>
+                                <div class="color-preview">
+                                    {{ form.text_color }}
+                                    <span class="color-hex" id="textColorValue">{{ form.text_color.value|default:"#ffffff" }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Font Family -->
+                        <div class="form-group">
+                            <label for="{{ form.font_family.id_for_label }}">
+                                <i class="fas fa-text-height"></i>Font family
+                            </label>
+                            {{ form.font_family }}
+                        </div>
+
+                        <!-- Background Image Section - FIXED -->
+                        <div class="bg-image-section">
+                            <label style="font-weight: 600; color: white; margin-bottom: 1rem; display: block;">
+                                <i class="fas fa-image" style="color: var(--primary); margin-right: 0.5rem;"></i>
+                                Orqa fon rasmi
+                            </label>
+
+                            <!-- HIDDEN INPUT for background_image (MUHIM!) -->
+                            <input type="hidden" name="background_image" id="id_background_image" value="{{ form.background_image.value|default:'none' }}">
+
+                            <div class="bg-image-grid">
+                                <div class="bg-image-option {% if form.background_image.value == 'none' %}selected{% endif %}" data-bg="none">
+                                    <div style="width: 100%; height: 100%; background: #1e293b; display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-ban" style="color: #94a3b8;"></i>
+                                    </div>
+                                    <div class="overlay">Rasm yo'q</div>
+                                </div>
+                                <div class="bg-image-option {% if form.background_image.value == 'abstract' %}selected{% endif %}" data-bg="abstract">
+                                    <img src="https://images.unsplash.com/photo-1557683316-973673baf926?w=300&h=170&fit=crop" alt="Abstract">
+                                    <div class="overlay">Abstract</div>
+                                </div>
+                                <div class="bg-image-option {% if form.background_image.value == 'gradient' %}selected{% endif %}" data-bg="gradient">
+                                    <img src="https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=300&h=170&fit=crop" alt="Gradient">
+                                    <div class="overlay">Gradient</div>
+                                </div>
+                                <div class="bg-image-option {% if form.background_image.value == 'nature' %}selected{% endif %}" data-bg="nature">
+                                    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=300&h=170&fit=crop" alt="Nature">
+                                    <div class="overlay">Nature</div>
+                                </div>
+                                <div class="bg-image-option {% if form.background_image.value == 'city' %}selected{% endif %}" data-bg="city">
+                                    <img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=300&h=170&fit=crop" alt="City">
+                                    <div class="overlay">City</div>
+                                </div>
+                                <div class="bg-image-option {% if form.background_image.value == 'tech' %}selected{% endif %}" data-bg="tech">
+                                    <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=300&h=170&fit=crop" alt="Tech">
+                                    <div class="overlay">Tech</div>
+                                </div>
+                            </div>
+
+                            <!-- Custom background upload (MUHIM! form fieldini qo'shdim) -->
+                            <div class="bg-upload-btn" id="uploadBgBtn">
+                                <i class="fas fa-cloud-upload-alt" style="font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; display: block;"></i>
+                                <p style="font-weight: 500; margin-bottom: 0.3rem;">Yangi rasm yuklash</p>
+                                <p style="font-size: 0.8rem; color: #94a3b8;">JPG, PNG, GIF (max 5MB)</p>
+                                {{ form.custom_background }}
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right side - Live Preview -->
+            <div class="preview-panel">
+                <div class="preview-header">
+                    <h3>
+                        <i class="fas fa-eye" style="color: var(--primary);"></i>
+                        Live Preview
+                    </h3>
+                    <span class="preview-badge">
+                        <i class="fas fa-sync-alt fa-spin"></i>
+                        Real time
+                    </span>
+                </div>
+
+                <div class="preview-box" id="previewBox">
+                    <div class="preview-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+
+                    <div class="preview-name">
+                        <h4 id="previewName">{{ request.user.get_full_name|default:request.user.username }}</h4>
+                        <p>@{{ request.user.username }}</p>
+                    </div>
+
+                    <div class="preview-links">
+                        <div class="preview-link-item">
+                            <div class="preview-link-icon">
+                                <i class="fab fa-telegram"></i>
+                            </div>
+                            <div class="preview-link-text">
+                                <strong>Telegram</strong>
+                                <small>@username</small>
+                            </div>
+                            <i class="fas fa-chevron-right" style="opacity: 0.5;"></i>
+                        </div>
+
+                        <div class="preview-link-item">
+                            <div class="preview-link-icon">
+                                <i class="fab fa-instagram"></i>
+                            </div>
+                            <div class="preview-link-text">
+                                <strong>Instagram</strong>
+                                <small>@username</small>
+                            </div>
+                            <i class="fas fa-chevron-right" style="opacity: 0.5;"></i>
+                        </div>
+
+                        <div class="preview-link-item">
+                            <div class="preview-link-icon">
+                                <i class="fab fa-github"></i>
+                            </div>
+                            <div class="preview-link-text">
+                                <strong>GitHub</strong>
+                                <small>github.com/user</small>
+                            </div>
+                            <i class="fas fa-chevron-right" style="opacity: 0.5;"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="resetToDefault()">
+                        <i class="fas fa-undo-alt"></i> Qayta tiklash
+                    </button>
+                    <button type="submit" form="themeForm" name="action" value="save" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Themenni saqlash
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // DOM Elements
+    const primaryInput = document.getElementById("id_primary_color");
+    const secondaryInput = document.getElementById("id_secondary_color");
+    const backgroundInput = document.getElementById("id_background_color");
+    const textInput = document.getElementById("id_text_color");
+    const cardStyleInput = document.getElementById("id_card_style");
+    const fontFamilyInput = document.getElementById("id_font_family");
+    const themeNameInput = document.getElementById("id_theme_name");
+    const previewBox = document.getElementById("previewBox");
+
+    const primaryValue = document.getElementById("primaryColorValue");
+    const secondaryValue = document.getElementById("secondaryColorValue");
+    const backgroundColorValue = document.getElementById("backgroundColorValue");
+    const textValue = document.getElementById("textColorValue");
+
+    // Mode elements
+    const manualModeBtn = document.getElementById("manualModeBtn");
+    const pasteModeBtn = document.getElementById("pasteModeBtn");
+    const pastePanel = document.getElementById("pastePanel");
+    const formPanel = document.getElementById("formPanel");
+
+    // Paste elements
+    const pasteInput = document.getElementById("pasteColorsInput");
+    const applyPasteBtn = document.getElementById("applyPasteBtn");
+    const clearPasteBtn = document.getElementById("clearPasteBtn");
+    const examplePasteBtn = document.getElementById("examplePasteBtn");
+    const pasteSuccessMessage = document.getElementById("pasteSuccessMessage");
+
+    // Background image elements - FIXED
+    const bgOptions = document.querySelectorAll(".bg-image-option");
+    const uploadBgBtn = document.getElementById("uploadBgBtn");
+    const bgFileInput = document.getElementById("id_custom_background"); // FIXED: form field ID
+    const bgHiddenInput = document.getElementById("id_background_image"); // FIXED: hidden input
+    let selectedBgImage = bgHiddenInput ? bgHiddenInput.value : "none";
+
+    // Font families
+    const FONT_FAMILIES = {
+        'Outfit': 'Outfit, sans-serif',
+        'Space Grotesk': 'Space Grotesk, sans-serif',
+        'Clash Display': 'Clash Display, sans-serif',
+        'Sentient': 'Sentient, serif',
+        'Inter': 'Inter, sans-serif',
+        'Poppins': 'Poppins, sans-serif',
+        'Roboto': 'Roboto, sans-serif',
+        'Montserrat': 'Montserrat, sans-serif'
+    };
+
+    // Background images dictionary
+    const BG_IMAGES = {
+        'abstract': 'https://images.unsplash.com/photo-1557683316-973673baf926?w=800&auto=format',
+        'gradient': 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=800&auto=format',
+        'nature': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&auto=format',
+        'city': 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=800&auto=format',
+        'tech': 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&auto=format'
+    };
+
+    // Default values
+    const DEFAULT_VALUES = {
+        primary: "#6366f1",
+        secondary: "#8b5cf6",
+        background: "#0a0c10",
+        text: "#ffffff",
+        cardStyle: "glass",
+        fontFamily: "Outfit"
+    };
+
+    // Mode toggle
+    manualModeBtn.addEventListener("click", function() {
+        manualModeBtn.classList.add("active");
+        pasteModeBtn.classList.remove("active");
+        formPanel.classList.remove("hidden");
+        pastePanel.classList.add("hidden");
+    });
+
+    pasteModeBtn.addEventListener("click", function() {
+        pasteModeBtn.classList.add("active");
+        manualModeBtn.classList.remove("active");
+        pastePanel.classList.remove("hidden");
+        formPanel.classList.add("hidden");
+    });
+
+    // Update preview function - FIXED
+    function updatePreview() {
+        const primary = primaryInput?.value || DEFAULT_VALUES.primary;
+        const secondary = secondaryInput?.value || DEFAULT_VALUES.secondary;
+        const background = backgroundInput?.value || DEFAULT_VALUES.background;
+        const text = textInput?.value || DEFAULT_VALUES.text;
+        const cardStyle = cardStyleInput?.value || "glass";
+        const fontFamily = fontFamilyInput?.value || DEFAULT_VALUES.fontFamily;
+
+        // Apply background image if selected
+        if (selectedBgImage && selectedBgImage !== "none") {
+            if (BG_IMAGES[selectedBgImage]) {
+                previewBox.style.background = `linear-gradient(135deg, ${primary}80, ${secondary}80), url('${BG_IMAGES[selectedBgImage]}')`;
+                previewBox.style.backgroundSize = 'cover';
+                previewBox.style.backgroundPosition = 'center';
+                previewBox.classList.add("with-bg-image");
+            } else {
+                previewBox.classList.remove("with-bg-image");
+                if (cardStyle === "gradient") {
+                    previewBox.style.background = `linear-gradient(135deg, ${primary}, ${secondary})`;
+                } else if (cardStyle === "dark") {
+                    previewBox.style.background = background;
+                } else if (cardStyle === "minimal") {
+                    previewBox.style.background = `${primary}15`;
+                } else {
+                    previewBox.style.background = `linear-gradient(135deg, ${primary}80, ${secondary}80)`;
+                }
+            }
+        } else {
+            previewBox.classList.remove("with-bg-image");
+            if (cardStyle === "gradient") {
+                previewBox.style.background = `linear-gradient(135deg, ${primary}, ${secondary})`;
+            } else if (cardStyle === "dark") {
+                previewBox.style.background = background;
+            } else if (cardStyle === "minimal") {
+                previewBox.style.background = `${primary}15`;
+            } else {
+                previewBox.style.background = `linear-gradient(135deg, ${primary}80, ${secondary}80)`;
+            }
+        }
+
+        previewBox.style.color = text;
+        previewBox.style.fontFamily = FONT_FAMILIES[fontFamily] || fontFamily;
+
+        // Update link items
+        document.querySelectorAll(".preview-link-item").forEach(link => {
+            link.style.background = `${background}40`;
+            link.style.borderColor = `${text}20`;
+            link.style.color = text;
+        });
+
+        // Update color displays
+        if (primaryValue) primaryValue.textContent = primary;
+        if (secondaryValue) secondaryValue.textContent = secondary;
+        if (backgroundColorValue) backgroundColorValue.textContent = background;
+        if (textValue) textValue.textContent = text;
+    }
+
+    // Parse pasted text
+    function parsePastedText(text) {
+        const lines = text.split('\n');
+        const values = {};
+
+        lines.forEach(line => {
+            line = line.trim();
+            if (!line || line.startsWith('#')) return;
+
+            if (line.includes('=')) {
+                const [key, ...valueParts] = line.split('=');
+                const cleanKey = key.trim().toLowerCase();
+                const cleanValue = valueParts.join('=').trim();
+
+                switch(cleanKey) {
+                    case 'primary_color':
+                    case 'primary':
+                        values.primary = cleanValue;
+                        break;
+                    case 'secondary_color':
+                    case 'secondary':
+                        values.secondary = cleanValue;
+                        break;
+                    case 'background_color':
+                    case 'background':
+                        values.background = cleanValue;
+                        break;
+                    case 'text_color':
+                    case 'text':
+                        values.text = cleanValue;
+                        break;
+                    case 'font_family':
+                    case 'font':
+                        values.fontFamily = cleanValue;
+                        break;
+                    case 'card_style':
+                    case 'style':
+                        values.cardStyle = cleanValue;
+                        break;
+                    case 'background_image':
+                    case 'bg_image':
+                    case 'bg':
+                        values.backgroundImage = cleanValue;
+                        break;
+                }
+            }
+        });
+
+        return values;
+    }
+
+    // Apply pasted colors - FIXED
+    function applyPastedColors() {
+        const pastedText = pasteInput.value.trim();
+        if (!pastedText) {
+            alert("Iltimos, ranglarni pastga qo'ying!");
+            return;
+        }
+
+        const values = parsePastedText(pastedText);
+
+        if (Object.keys(values).length === 0) {
+            alert("Hech qanday rang formati topilmadi!");
+            return;
+        }
+
+        // Apply to form fields
+        if (values.primary && primaryInput) {
+            primaryInput.value = values.primary;
+            if (primaryValue) primaryValue.textContent = values.primary;
+        }
+        if (values.secondary && secondaryInput) {
+            secondaryInput.value = values.secondary;
+            if (secondaryValue) secondaryValue.textContent = values.secondary;
+        }
+        if (values.background && backgroundInput) {
+            backgroundInput.value = values.background;
+            if (backgroundColorValue) backgroundColorValue.textContent = values.background;
+        }
+        if (values.text && textInput) {
+            textInput.value = values.text;
+            if (textValue) textValue.textContent = values.text;
+        }
+        if (values.fontFamily && fontFamilyInput) {
+            fontFamilyInput.value = values.fontFamily;
+        }
+        if (values.cardStyle && cardStyleInput) {
+            cardStyleInput.value = values.cardStyle;
+        }
+        if (values.backgroundImage) {
+            selectedBgImage = values.backgroundImage;
+
+            // Update hidden input
+            if (bgHiddenInput) {
+                bgHiddenInput.value = values.backgroundImage;
+            }
+
+            // Update selected state in UI
+            bgOptions.forEach(opt => {
+                if (opt.dataset.bg === values.backgroundImage) {
+                    opt.classList.add("selected");
+                } else {
+                    opt.classList.remove("selected");
+                }
+            });
+        }
+
+        updatePreview();
+
+        // Show success message
+        pasteSuccessMessage.style.display = 'flex';
+        setTimeout(() => {
+            pasteSuccessMessage.style.display = 'none';
+        }, 3000);
+
+        // Switch to manual mode to show applied values
+        setTimeout(() => {
+            manualModeBtn.click();
+        }, 1500);
+    }
+
+    // Reset to default - FIXED
+    window.resetToDefault = function() {
+        if (primaryInput) primaryInput.value = DEFAULT_VALUES.primary;
+        if (secondaryInput) secondaryInput.value = DEFAULT_VALUES.secondary;
+        if (backgroundInput) backgroundInput.value = DEFAULT_VALUES.background;
+        if (textInput) textInput.value = DEFAULT_VALUES.text;
+        if (cardStyleInput) cardStyleInput.value = DEFAULT_VALUES.cardStyle;
+        if (fontFamilyInput) fontFamilyInput.value = DEFAULT_VALUES.fontFamily;
+
+        selectedBgImage = "none";
+        if (bgHiddenInput) {
+            bgHiddenInput.value = "none";
+        }
+        bgOptions.forEach(opt => {
+            if (opt.dataset.bg === "none") {
+                opt.classList.add("selected");
+            } else {
+                opt.classList.remove("selected");
+            }
+        });
+
+        updatePreview();
+    };
+
+    // Background image selection - FIXED
+    bgOptions.forEach(option => {
+        option.addEventListener("click", function() {
+            bgOptions.forEach(opt => opt.classList.remove("selected"));
+            this.classList.add("selected");
+            selectedBgImage = this.dataset.bg;
+
+            // Update hidden input
+            if (bgHiddenInput) {
+                bgHiddenInput.value = selectedBgImage;
+            }
+
+            updatePreview();
+        });
+    });
+
+    // Upload background image - FIXED
+    if (uploadBgBtn && bgFileInput) {
+        uploadBgBtn.addEventListener("click", function() {
+            bgFileInput.click();
+        });
+
+        bgFileInput.addEventListener("change", function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+
+                reader.onload = function(e) {
+                    const primary = primaryInput?.value || DEFAULT_VALUES.primary;
+                    const secondary = secondaryInput?.value || DEFAULT_VALUES.secondary;
+
+                    previewBox.style.background = `linear-gradient(135deg, ${primary}80, ${secondary}80), url('${e.target.result}')`;
+                    previewBox.style.backgroundSize = 'cover';
+                    previewBox.style.backgroundPosition = 'center';
+                    previewBox.classList.add("with-bg-image");
+
+                    selectedBgImage = "custom";
+
+                    // Deselect other options
+                    bgOptions.forEach(opt => opt.classList.remove("selected"));
+
+                    // Set hidden input to 'none' or empty
+                    if (bgHiddenInput) {
+                        bgHiddenInput.value = "none";
+                    }
+                };
+
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    // Add event listeners
+    [primaryInput, secondaryInput, backgroundInput, textInput, cardStyleInput, fontFamilyInput].forEach(input => {
+        if (input) {
+            input.addEventListener("input", updatePreview);
+            input.addEventListener("change", updatePreview);
+        }
+    });
+
+    // Style color inputs
+    [primaryInput, secondaryInput, backgroundInput, textInput].forEach(input => {
+        if (input && input.type === "color") {
+            input.addEventListener("input", function() {
+                const valueDisplay = document.getElementById(this.id.replace("id_", "") + "ColorValue");
+                if (valueDisplay) valueDisplay.textContent = this.value;
+            });
+        }
+    });
+
+    // Paste button events
+    if (applyPasteBtn) {
+        applyPasteBtn.addEventListener("click", applyPastedColors);
+    }
+
+    if (clearPasteBtn) {
+        clearPasteBtn.addEventListener("click", function() {
+            pasteInput.value = "";
+            pasteSuccessMessage.style.display = 'none';
+        });
+    }
+
+    if (examplePasteBtn) {
+        examplePasteBtn.addEventListener("click", function() {
+            pasteInput.value = `primary_color=#6366f1
+secondary_color=#8b5cf6
+background_color=#0a0c10
+text_color=#ffffff
+font_family=Outfit
+card_style=glass
+background_image=abstract`;
+        });
+    }
+
+    // Form validation
+    document.getElementById('themeForm')?.addEventListener('submit', function(e) {
+        if (!themeNameInput?.value.trim()) {
+            e.preventDefault();
+            alert("Iltimos, theme nomini kiriting!");
+            return;
+        }
+
+        // Debug: check values before submit
+        console.log("Submitting with background_image:", bgHiddenInput ? bgHiddenInput.value : 'not found');
+    });
+
+    // Initial update
+    updatePreview();
+
+    // Add Font Awesome
+    if (!document.querySelector('link[href*="font-awesome"]')) {
+        const faLink = document.createElement('link');
+        faLink.rel = 'stylesheet';
+        faLink.href = 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css';
+        document.head.appendChild(faLink);
+    }
+</script>
+{% endblock %}

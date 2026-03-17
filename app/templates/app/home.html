@@ -1,0 +1,1550 @@
+{% extends 'app/base.html' %}
+{% load static %}
+
+{% block title %}iPage.uz – Shaxsiy mini sahifa yaratish{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Clash+Display:wght@400;500;600;700&display=swap');
+
+    :root {
+        --primary: #6366f1;
+        --secondary: #8b5cf6;
+        --accent: #ec4899;
+        --dark: #0f172a;
+        --glass-bg: rgba(255, 255, 255, 0.08);
+        --glass-border: rgba(255, 255, 255, 0.12);
+        --glass-blur: blur(16px);
+    }
+
+    /* Hero section */
+    .hero-section {
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+        padding: 4rem 0;
+    }
+
+    .hero-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at 30% 50%, rgba(99,102,241,0.2) 0%, transparent 50%),
+                    radial-gradient(circle at 70% 80%, rgba(139,92,246,0.2) 0%, transparent 50%),
+                    radial-gradient(circle at 10% 20%, rgba(236,72,153,0.1) 0%, transparent 40%);
+        z-index: -1;
+        animation: bgMove 20s ease infinite;
+    }
+
+    @keyframes bgMove {
+        0%, 100% { transform: scale(1); opacity: 0.8; }
+        50% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .hero-content {
+        max-width: 700px;
+    }
+
+    .hero-title {
+        font-size: 4rem;
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 1.5rem;
+        font-family: 'Clash Display', sans-serif;
+    }
+
+    .hero-title span {
+        background: linear-gradient(135deg, #fff, #a5b4fc, #c084fc);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: inline-block;
+    }
+
+    .hero-description {
+        font-size: 1.2rem;
+        color: rgba(255,255,255,0.8);
+        margin-bottom: 2.5rem;
+        line-height: 1.6;
+        max-width: 600px;
+    }
+
+    .hero-buttons {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 3rem;
+    }
+
+    .btn-hero-primary {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        padding: 1.2rem 2.5rem;
+        border-radius: 60px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        border: none;
+        box-shadow: 0 15px 30px -8px rgba(99, 102, 241, 0.5);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-hero-primary::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.5s ease;
+    }
+
+    .btn-hero-primary:hover::before {
+        left: 100%;
+    }
+
+    .btn-hero-primary:hover {
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: 0 20px 40px -8px rgba(99, 102, 241, 0.7);
+    }
+
+    .btn-hero-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        padding: 1.2rem 2.5rem;
+        border-radius: 60px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(8px);
+    }
+
+    .btn-hero-secondary:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: translateY(-5px);
+        border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .hero-stats {
+        display: flex;
+        gap: 3rem;
+        flex-wrap: wrap;
+    }
+
+    .stat-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #fff, #a5b4fc);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1;
+    }
+
+    .stat-label {
+        color: rgba(255,255,255,0.7);
+        font-size: 0.95rem;
+        margin-top: 0.3rem;
+    }
+
+    .hero-image {
+        position: relative;
+    }
+
+    .hero-image img {
+        max-width: 100%;
+        border-radius: 40px;
+        box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.5);
+        border: 1px solid rgba(255,255,255,0.1);
+        transform: perspective(1000px) rotateY(-10deg) rotateX(5deg);
+        transition: transform 0.5s ease;
+    }
+
+    .hero-image:hover img {
+        transform: perspective(1000px) rotateY(-5deg) rotateX(2deg);
+    }
+
+    /* Features section */
+    .features-section {
+        padding: 6rem 0;
+        position: relative;
+    }
+
+    .section-title {
+        text-align: center;
+        margin-bottom: 4rem;
+    }
+
+    .section-title h2 {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        font-family: 'Clash Display', sans-serif;
+    }
+
+    .section-title h2 span {
+        background: linear-gradient(135deg, #fff, #a5b4fc);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .section-title p {
+        color: rgba(255,255,255,0.7);
+        font-size: 1.2rem;
+        max-width: 700px;
+        margin: 0 auto;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-top: 3rem;
+    }
+
+    .feature-card {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 32px;
+        padding: 2.5rem 2rem;
+        transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .feature-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+        transform: translateX(-100%);
+        transition: transform 0.5s ease;
+    }
+
+    .feature-card:hover::before {
+        transform: translateX(0);
+    }
+
+    .feature-card:hover {
+        transform: translateY(-10px);
+        background: rgba(255, 255, 255, 0.05);
+        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+    }
+
+    .feature-icon {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.2));
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+        color: white;
+        margin-bottom: 1.8rem;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .feature-card h3 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: white;
+    }
+
+    .feature-card p {
+        color: rgba(255,255,255,0.7);
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+    }
+
+    .feature-link {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: gap 0.3s ease;
+    }
+
+    .feature-link:hover {
+        gap: 1rem;
+        color: var(--secondary);
+    }
+
+    /* How it works */
+    .how-it-works {
+        padding: 6rem 0;
+        background: rgba(0, 0, 0, 0.2);
+        border-radius: 60px;
+        margin: 2rem 0;
+    }
+
+    .steps-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+        margin-top: 3rem;
+    }
+
+    .step-item {
+        text-align: center;
+        position: relative;
+    }
+
+    .step-item:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        top: 50px;
+        right: -30px;
+        width: 60px;
+        height: 2px;
+        background: linear-gradient(90deg, var(--primary), transparent);
+        transform: translateY(-50%);
+    }
+
+    .step-number {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+        font-weight: 700;
+        color: white;
+        margin: 0 auto 1.5rem;
+        border: 4px solid rgba(255,255,255,0.3);
+        box-shadow: 0 15px 30px -10px rgba(99, 102, 241, 0.5);
+    }
+
+    .step-item h4 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 0.8rem;
+        color: white;
+    }
+
+    .step-item p {
+        color: rgba(255,255,255,0.7);
+        line-height: 1.6;
+    }
+
+    /* Templates preview */
+    .templates-section {
+        padding: 6rem 0;
+    }
+
+    .templates-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin: 3rem 0;
+    }
+
+    .template-card {
+        border-radius: 24px;
+        overflow: hidden;
+        border: 2px solid rgba(255,255,255,0.1);
+        transition: all 0.4s ease;
+        position: relative;
+        aspect-ratio: 3/4;
+    }
+
+    .template-card:hover {
+        transform: scale(1.05);
+        border-color: var(--primary);
+        box-shadow: 0 20px 40px -10px rgba(99, 102, 241, 0.5);
+        z-index: 10;
+    }
+
+    .template-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .template-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+        display: flex;
+        align-items: flex-end;
+        padding: 1.5rem;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .template-card:hover .template-overlay {
+        opacity: 1;
+    }
+
+    .template-overlay span {
+        color: white;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    /* Pricing section */
+    .pricing-section {
+        padding: 6rem 0;
+    }
+
+    .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+        margin-top: 3rem;
+    }
+
+    .pricing-card {
+        background: rgba(255, 255, 255, 0.03);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 40px;
+        padding: 2.5rem 2rem;
+        transition: all 0.4s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .pricing-card.popular {
+        background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.15));
+        border-color: rgba(99, 102, 241, 0.3);
+        transform: scale(1.05);
+        z-index: 10;
+    }
+
+    .popular-badge {
+        position: absolute;
+        top: 1.5rem;
+        right: -2rem;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        padding: 0.5rem 3rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transform: rotate(45deg);
+    }
+
+    .pricing-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 25px 50px -15px rgba(0, 0, 0, 0.6);
+    }
+
+    .pricing-card.popular:hover {
+        transform: scale(1.05) translateY(-10px);
+    }
+
+    .pricing-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .pricing-header h3 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        color: white;
+    }
+
+    .pricing-price {
+        font-size: 3rem;
+        font-weight: 800;
+        color: white;
+        margin-bottom: 0.5rem;
+    }
+
+    .pricing-price small {
+        font-size: 1rem;
+        color: rgba(255,255,255,0.6);
+        font-weight: 400;
+    }
+
+    .pricing-features {
+        list-style: none;
+        padding: 0;
+        margin: 2rem 0;
+    }
+
+    .pricing-features li {
+        padding: 0.8rem 0;
+        color: rgba(255,255,255,0.8);
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .pricing-features li i {
+        color: #4ade80;
+        font-size: 1.1rem;
+    }
+
+    .btn-pricing {
+        width: 100%;
+        padding: 1rem;
+        border-radius: 40px;
+        font-weight: 600;
+        font-size: 1rem;
+        text-align: center;
+        text-decoration: none;
+        display: block;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(255,255,255,0.15);
+        background: rgba(255,255,255,0.05);
+        color: white;
+    }
+
+    .btn-pricing:hover {
+        background: rgba(255,255,255,0.1);
+        transform: translateY(-3px);
+    }
+
+    .btn-pricing.popular-btn {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border: none;
+        box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-pricing.popular-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px -5px rgba(99, 102, 241, 0.6);
+    }
+
+    /* Testimonials */
+    .testimonials-section {
+        padding: 6rem 0;
+    }
+
+    .testimonials-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+        margin-top: 3rem;
+    }
+
+    .testimonial-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 32px;
+        padding: 2rem;
+        transition: all 0.3s ease;
+    }
+
+    .testimonial-card:hover {
+        background: rgba(255, 255, 255, 0.05);
+        transform: translateY(-5px);
+    }
+
+    .testimonial-content {
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+
+    .testimonial-content i {
+        font-size: 2rem;
+        color: rgba(99,102,241,0.3);
+        position: absolute;
+        top: -0.5rem;
+        left: -0.5rem;
+    }
+
+    .testimonial-content p {
+        color: rgba(255,255,255,0.9);
+        line-height: 1.6;
+        font-size: 1.1rem;
+        font-style: italic;
+        padding-left: 2rem;
+    }
+
+    .testimonial-author {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .author-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 600;
+        font-size: 1.2rem;
+    }
+
+    .author-info h5 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 0.2rem;
+        color: white;
+    }
+
+    .author-info p {
+        color: rgba(255,255,255,0.5);
+        font-size: 0.85rem;
+        margin: 0;
+    }
+
+    /* CTA section */
+    .cta-section {
+        padding: 5rem 0;
+        text-align: center;
+        background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.2));
+        border-radius: 60px;
+        margin: 3rem 0;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        animation: rotate 30s linear infinite;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    .cta-content {
+        position: relative;
+        z-index: 10;
+    }
+
+    .cta-content h2 {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        font-family: 'Clash Display', sans-serif;
+    }
+
+    .cta-content p {
+        color: rgba(255,255,255,0.8);
+        font-size: 1.2rem;
+        max-width: 600px;
+        margin: 0 auto 2.5rem;
+    }
+
+    .cta-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    /* Footer */
+    .footer {
+        background: rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid rgba(255,255,255,0.05);
+        padding: 4rem 0 2rem;
+        margin-top: 4rem;
+        border-radius: 60px 60px 0 0;
+    }
+
+    .footer-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr;
+        gap: 3rem;
+        margin-bottom: 3rem;
+    }
+
+    .footer-about p {
+        color: rgba(255,255,255,0.6);
+        line-height: 1.6;
+        margin: 1rem 0;
+    }
+
+    .footer-links h4 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        color: white;
+    }
+
+    .footer-links ul {
+        list-style: none;
+        padding: 0;
+    }
+
+    .footer-links li {
+        margin-bottom: 0.8rem;
+    }
+
+    .footer-links a {
+        color: rgba(255,255,255,0.6);
+        text-decoration: none;
+        transition: color 0.3s ease, padding-left 0.3s ease;
+        display: inline-block;
+    }
+
+    .footer-links a:hover {
+        color: white;
+        padding-left: 5px;
+    }
+
+    .footer-bottom {
+        text-align: center;
+        padding-top: 2rem;
+        border-top: 1px solid rgba(255,255,255,0.05);
+        color: rgba(255,255,255,0.5);
+        font-size: 0.9rem;
+    }
+
+    .footer-bottom a {
+        color: rgba(255,255,255,0.7);
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+
+    .footer-bottom a:hover {
+        color: white;
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+        .hero-title {
+            font-size: 3.5rem;
+        }
+
+        .templates-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 992px) {
+        .hero-title {
+            font-size: 3rem;
+        }
+
+        .steps-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .step-item:not(:last-child)::after {
+            display: none;
+        }
+
+        .pricing-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .pricing-card.popular {
+            transform: scale(1);
+        }
+
+        .pricing-card.popular:hover {
+            transform: translateY(-10px);
+        }
+
+        .testimonials-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .footer-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .hero-title {
+            font-size: 2.5rem;
+        }
+
+        .hero-buttons {
+            flex-direction: column;
+        }
+
+        .btn-hero-primary, .btn-hero-secondary {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .hero-stats {
+            justify-content: space-between;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+        }
+
+        .section-title h2 {
+            font-size: 2.2rem;
+        }
+
+        .features-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .templates-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .footer-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .cta-content h2 {
+            font-size: 2rem;
+        }
+    }
+
+    /* Animations */
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-20px); }
+    }
+
+    .float-animation {
+        animation: float 6s ease infinite;
+    }
+</style>
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="hero-bg"></div>
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <div class="hero-content">
+                    <h1 class="hero-title">
+                        <span>Dijital</span> <br>vizitkangizni <br><span>bir zumda</span> yarating
+                    </h1>
+                    <p class="hero-description">
+                        iPage.uz – shaxsiy profilingizni yaratishning eng oson usuli. 
+                        Telegram, Instagram, GitHub va boshqa linklaringizni bir sahifada birlashtiring.
+                    </p>
+                    <div class="hero-buttons">
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'app:dashboard' %}" class="btn-hero-primary">
+                                <i class="fas fa-tachometer-alt"></i>
+                                Dashboardga o'tish
+                            </a>
+                        {% else %}
+                            <a href="{% url 'app:register' %}" class="btn-hero-primary">
+                                <i class="fas fa-crown"></i>
+                                Bepul boshlash
+                            </a>
+                            <a href="#" class="btn-hero-secondary">
+                                <i class="fas fa-play"></i>
+                                Qanday ishlaydi?
+                            </a>
+                        {% endif %}
+                    </div>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <span class="stat-number">10K+</span>
+                            <span class="stat-label">Foydalanuvchilar</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">50K+</span>
+                            <span class="stat-label">Linklar</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-number">1M+</span>
+                            <span class="stat-label">Ko'rishlar</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image float-animation">
+                    <img src="https://via.placeholder.com/600x600/1e293b/ffffff?text=Profile+Preview" alt="iPage Preview" class="img-fluid">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <div class="section-title">
+            <h2>Nima uchun <span>iPage.uz?</span></h2>
+            <p>Profilingizni yaratish va boshqarish hech qachon bunchalik oson bo'lmagan</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <h3>Tez va oson</h3>
+                <p>Bir necha daqiqada profilingizni yarating. Hech qanday kod yozish shart emas.</p>
+                <a href="#" class="feature-link">
+                    Batafsil <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-palette"></i>
+                </div>
+                <h3>Shaxsiylashtirish</h3>
+                <p>Ranglar, fon rasmlari va uslublarni o'zingizga moslab sozlang.</p>
+                <a href="#" class="feature-link">
+                    Batafsil <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3>Statistika</h3>
+                <p>Profilingiz necha marta ko'rilganini kuzating va tahlil qiling.</p>
+                <a href="#" class="feature-link">
+                    Batafsil <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-mobile-alt"></i>
+                </div>
+                <h3>Mobil qulay</h3>
+                <p>Barcha qurilmalarda mukammal ko'rinadi. Telefon, planshet, kompyuter.</p>
+                <a href="#" class="feature-link">
+                    Batafsil <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-link"></i>
+                </div>
+                <h3>Cheksiz linklar</h3>
+                <p>Istagancha ijtimoiy tarmoq va veb-sayt linklarini qo'shing.</p>
+                <a href="#" class="feature-link">
+                    Batafsil <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h3>Xavfsiz</h3>
+                <p>Ma'lumotlaringiz xavfsiz saqlanadi. Profilingizni xohlagancha boshqaring.</p>
+                <a href="#" class="feature-link">
+                    Batafsil <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="how-it-works">
+    <div class="container">
+        <div class="section-title">
+            <h2>Qanday <span>ishlaydi?</span></h2>
+            <p>3 oddiy qadamda profilingizni yarating</p>
+        </div>
+
+        <div class="steps-grid">
+            <div class="step-item">
+                <div class="step-number">1</div>
+                <h4>Ro'yxatdan o'ting</h4>
+                <p>Bir necha soniyada hisob yarating. Faqat ism va email kerak.</p>
+            </div>
+            <div class="step-item">
+                <div class="step-number">2</div>
+                <h4>Ma'lumotlarni kiriting</h4>
+                <p>Ism, bio, rasm va ijtimoiy tarmoq linklarini qo'shing.</p>
+            </div>
+            <div class="step-item">
+                <div class="step-number">3</div>
+                <h4>Ulashing</h4>
+                <p>site.uz/ismingiz manzilini do'stlaringizga yuboring.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Templates Preview -->
+<section class="templates-section">
+    <div class="container">
+        <div class="section-title">
+            <h2>Chiroyli <span>shablonlar</span></h2>
+            <p>Profilingiz uchun turli xil uslublarni tanlang</p>
+        </div>
+
+        <div class="templates-grid">
+            <div class="template-card">
+                <img src="{% static 'images/namuna1.jpg' %}" alt="Template 1">
+                <div class="template-overlay">
+                    <span>Minimal</span>
+                </div>
+            </div>
+            <div class="template-card">
+                <img src="{% static 'images/namuna2.jpg' %}" alt="Template 2">
+                <div class="template-overlay">
+                    <span>Gradient</span>
+                </div>
+            </div>
+            <div class="template-card">
+                <img src="{% static 'images/namuna3.jpg' %}" alt="Template 3">
+                <div class="template-overlay">
+                    <span>Glassmorphism</span>
+                </div>
+            </div>
+            <div class="template-card">
+                <img src="https://via.placeholder.com/300x400/10b981/ffffff?text=Dark" alt="Template 4">
+                <div class="template-overlay">
+                    <span>Dark mode</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="#" class="btn-hero-secondary" style="display: inline-flex;">
+                <i class="fas fa-palette me-2"></i>
+                Barcha shablonlar
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing -->
+<!--
+<section class="pricing-section">
+    <div class="container">
+        <div class="section-title">
+            <h2>Oddiy <span>narxlar</span></h2>
+            <p>Barcha imkoniyatlardan foydalaning</p>
+        </div>
+
+        <div class="pricing-grid">
+            <div class="pricing-card">
+                <div class="pricing-header">
+                    <h3>Basic</h3>
+                    <div class="pricing-price">Bepul</div>
+                </div>
+                <ul class="pricing-features">
+                    <li><i class="fas fa-check"></i> 1 theme</li>
+                    <li><i class="fas fa-check"></i> 5 ta link</li>
+                    <li><i class="fas fa-check"></i> Asosiy statistika</li>
+                    <li><i class="fas fa-check"></i> Profil rasm</li>
+                    <li><i class="fas fa-times" style="color: #f87171;"></i> Custom domain</li>
+                </ul>
+                <a href="{% url 'app:register' %}" class="btn-pricing">Boshlash</a>
+            </div>
+
+            <div class="pricing-card popular">
+                <div class="popular-badge">OMNIBUS</div>
+            <div class="pricing-header">
+                <h3>Pro</h3>
+                <div class="pricing-price">19,900 <small>so'm/oy</small></div>
+            </div>
+            <ul class="pricing-features">
+                <li><i class="fas fa-check"></i> 10 ta theme</li>
+                <li><i class="fas fa-check"></i> Cheksiz linklar</li>
+                <li><i class="fas fa-check"></i> Batafsil statistika</li>
+                <li><i class="fas fa-check"></i> Profil rasm + Cover</li>
+                <li><i class="fas fa-check"></i> Custom domain</li>
+                <li><i class="fas fa-check"></i> Prioritet support</li>
+            </ul>
+            <a href="{% url 'app:register' %}" class="btn-pricing popular-btn">14 kun bepul</a>
+        </div>
+
+        <div class="pricing-card">
+            <div class="pricing-header">
+                <h3>Business</h3>
+                <div class="pricing-price">49,900 <small>so'm/oy</small></div>
+            </div>
+            <ul class="pricing-features">
+                <li><i class="fas fa-check"></i> Cheksiz theme</li>
+                <li><i class="fas fa-check"></i> Cheksiz linklar</li>
+                <li><i class="fas fa-check"></i> Advanced statistika</li>
+                <li><i class="fas fa-check"></i> Profil rasm + Cover</li>
+                <li><i class="fas fa-check"></i> 3 ta custom domain</li>
+                <li><i class="fas fa-check"></i> API access</li>
+                <li><i class="fas fa-check"></i> 24/7 support</li>
+            </ul>
+            <a href="{% url 'app:register' %}" class="btn-pricing">Ulanish</a>
+        </div>
+    </div>
+</div>
+
+    -->
+    <section class="testimonials-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Foydalanuvchilar <span>nima deydi?</span></h2>
+                <p>1000+ mijozlarimiz ishonchi</p>
+            </div>
+
+            <div class="testimonials-grid">
+                <div class="testimonial-card">
+                    <div class="testimonial-content">
+                        <i class="fas fa-quote-left"></i>
+                        <p>iPage.uz orqali profilingizni yaratish juda oson. Bir necha daqiqada barcha linklarimni bir joyga to'pladim. Tavsiya qilaman!</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">A</div>
+                        <div class="author-info">
+                            <h5>Alisher Karimov</h5>
+                            <p>Dasturchi</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="testimonial-card">
+                    <div class="testimonial-content">
+                        <i class="fas fa-quote-left"></i>
+                        <p>Dizayner sifatida mijozlarimga profilingizni ko'rsatish juda qulay. Theme'lar chiroyli va professional ko'rinadi.</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">M</div>
+                        <div class="author-info">
+                            <h5>Malika Rahmonova</h5>
+                            <p>Dizayner</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="testimonial-card">
+                    <div class="testimonial-content">
+                        <i class="fas fa-quote-left"></i>
+                        <p>Telegram kanalim obunachilari uchun bitta link orqali barcha ijtimoiy tarmoqlarimga o'tish imkoniyati yaratdim. Juda qulay!</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">S</div>
+                        <div class="author-info">
+                            <h5>Sherzod Olimov</h5>
+                            <p>Bloger</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="testimonial-card">
+                    <div class="testimonial-content">
+                        <i class="fas fa-quote-left"></i>
+                        <p>Startapim uchun professional vizitka kerak edi. iPage.uz aynan shu muammoni hal qildi. Statistika ham zo'r!</p>
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">J</div>
+                        <div class="author-info">
+                            <h5>Jasur Abdullayev</h5>
+                            <p>Startap asoschisi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-5">
+                <div class="d-flex justify-content-center gap-2">
+                    <span class="badge bg-light text-dark p-3 rounded-pill">
+                        <i class="fas fa-star text-warning me-2"></i>4.9 (1200+ baholar)
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content">
+                <h2>Hoziroq <span style="background: linear-gradient(135deg, #fff, #a5b4fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">profilingizni</span> yarating</h2>
+                <p>Bepul boshlang va 14 kun davomida barcha Pro imkoniyatlardan foydalaning</p>
+                <div class="cta-buttons">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'app:dashboard' %}" class="btn-hero-primary">
+                            <i class="fas fa-tachometer-alt"></i>
+                            Dashboardga o'tish
+                        </a>
+                    {% else %}
+                        <a href="{% url 'app:register' %}" class="btn-hero-primary">
+                            <i class="fas fa-crown"></i>
+                            Bepul boshlash
+                        </a>
+                        <a href="#" class="btn-hero-secondary">
+                            <i class="fas fa-headset"></i>
+                            Bog'lanish
+                        </a>
+                    {% endif %}
+                </div>
+                <div class="mt-4">
+                    <small class="text-muted">
+                        <i class="fas fa-check-circle me-1" style="color: #4ade80;"></i>
+                        Ro'yxatdan o'tish shart emas
+                    </small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="features-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Ko'p so'raladigan <span>savollar</span></h2>
+                <p>Tez-tez beriladigan savollarga javoblar</p>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="accordion" id="faqAccordion">
+                        <div class="accordion-item mb-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; overflow: hidden;">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1" style="background: transparent; color: white; padding: 1.5rem;">
+                                    <i class="fas fa-question-circle me-3" style="color: var(--primary);"></i>
+                                    iPage.uz nima?
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body" style="color: rgba(255,255,255,0.7); padding: 0 1.5rem 1.5rem 4rem;">
+                                    iPage.uz – bu shaxsiy profilingizni yaratish platformasi. Bitta link orqali barcha ijtimoiy tarmoqlaringiz, veb-saytlaringiz va kontakt ma'lumotlaringizni ulashing.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item mb-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; overflow: hidden;">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2" style="background: transparent; color: white; padding: 1.5rem;">
+                                    <i class="fas fa-question-circle me-3" style="color: var(--primary);"></i>
+                                    Bepul foydalanish mumkinmi?
+                                </button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body" style="color: rgba(255,255,255,0.7); padding: 0 1.5rem 1.5rem 4rem;">
+                                    Ha, bepul tarifda 1 ta theme va 5 ta link bilan profilingizni yaratishingiz mumkin. Pro tarifda esa cheksiz imkoniyatlar.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item mb-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; overflow: hidden;">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3" style="background: transparent; color: white; padding: 1.5rem;">
+                                    <i class="fas fa-question-circle me-3" style="color: var(--primary);"></i>
+                                    Qanday qilib profilingizni yaratish mumkin?
+                                </button>
+                            </h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body" style="color: rgba(255,255,255,0.7); padding: 0 1.5rem 1.5rem 4rem;">
+                                    Ro'yxatdan o'ting, profilingiz haqida ma'lumotlarni kiriting, linklarni qo'shing va profilingiz tayyor! Jarayon 5 daqiqadan oshmaydi.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item mb-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; overflow: hidden;">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4" style="background: transparent; color: white; padding: 1.5rem;">
+                                    <i class="fas fa-question-circle me-3" style="color: var(--primary);"></i>
+                                    Custom domain qo'shish mumkinmi?
+                                </button>
+                            </h2>
+                            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body" style="color: rgba(255,255,255,0.7); padding: 0 1.5rem 1.5rem 4rem;">
+                                    Ha, Pro va Business tariflarida o'z domainingizni ulashingiz mumkin. Masalan: ismingiz.uz
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item mb-3" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; overflow: hidden;">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5" style="background: transparent; color: white; padding: 1.5rem;">
+                                    <i class="fas fa-question-circle me-3" style="color: var(--primary);"></i>
+                                    Profil statistikasini ko'rish mumkinmi?
+                                </button>
+                            </h2>
+                            <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body" style="color: rgba(255,255,255,0.7); padding: 0 1.5rem 1.5rem 4rem;">
+                                    Ha, barcha tariflarda profil ko'rishlar sonini kuzatishingiz mumkin. Pro tarifda batafsil statistika (qaysi link, qaysi shahardan va h.k.)
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Partners -->
+    <section class="features-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Biz bilan <span>hamkorlik</span> qiladi</h2>
+                <p>Ishonchli hamkorlarimiz</p>
+            </div>
+
+            <div class="row justify-content-center align-items-center g-4">
+                <div class="col-6 col-md-3">
+                    <div class="p-4 text-center" style="background: rgba(255,255,255,0.03); border-radius: 20px;">
+                        <i class="fab fa-telegram fa-3x" style="color: #0088cc;"></i>
+                        <p class="mt-2 mb-0">Telegram</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="p-4 text-center" style="background: rgba(255,255,255,0.03); border-radius: 20px;">
+                        <i class="fab fa-instagram fa-3x" style="color: #e4405f;"></i>
+                        <p class="mt-2 mb-0">Instagram</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="p-4 text-center" style="background: rgba(255,255,255,0.03); border-radius: 20px;">
+                        <i class="fab fa-github fa-3x"></i>
+                        <p class="mt-2 mb-0">GitHub</p>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="p-4 text-center" style="background: rgba(255,255,255,0.03); border-radius: 20px;">
+                        <i class="fab fa-google fa-3x" style="color: #4285F4;"></i>
+                        <p class="mt-2 mb-0">Google</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-about">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary), var(--secondary)); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-crown" style="color: white; font-size: 20px;"></i>
+                        </div>
+                        <h3 style="font-size: 1.8rem; font-weight: 700; margin: 0;">iPage<span style="color: var(--primary);">.uz</span></h3>
+                    </div>
+                    <p>Shaxsiy profilingizni yaratish platformasi. Bitta link orqali barcha ijtimoiy tarmoqlaringizni ulashing.</p>
+                    <div class="social-links mt-3">
+                        <a href="#" class="me-2" style="color: rgba(255,255,255,0.6); font-size: 1.4rem; transition: color 0.3s ease;"><i class="fab fa-telegram"></i></a>
+                        <a href="#" class="me-2" style="color: rgba(255,255,255,0.6); font-size: 1.4rem; transition: color 0.3s ease;"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="me-2" style="color: rgba(255,255,255,0.6); font-size: 1.4rem; transition: color 0.3s ease;"><i class="fab fa-github"></i></a>
+                        <a href="#" style="color: rgba(255,255,255,0.6); font-size: 1.4rem; transition: color 0.3s ease;"><i class="fab fa-twitter"></i></a>
+                    </div>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Mahsulot</h4>
+                    <ul>
+                        <li><a href="#">Xususiyatlar</a></li>
+                        <li><a href="#">Narxlar</a></li>
+                        <li><a href="#">Shablonlar</a></li>
+                        <li><a href="#">Yangiliklar</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Qo'llab-quvvatlash</h4>
+                    <ul>
+                        <li><a href="#">Yordam</a></li>
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Blog</a></li>
+                        <li><a href="#">Bog'lanish</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-links">
+                    <h4>Huquqiy</h4>
+                    <ul>
+                        <li><a href="#">Maxfiylik siyosati</a></li>
+                        <li><a href="#">Foydalanish shartlari</a></li>
+                        <li><a href="#">Cookie</a></li>
+                        <li><a href="#">Licenziya</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>© {% now "Y" %} iPage.uz · Barcha huquqlar himoyalangan · <span class="footer-heart" style="color: #ec4899;">❤️</span> bilan yaratilgan</p>
+                <p class="mt-2">
+                    <a href="#" class="text-muted">Site map</a> ·
+                    <a href="#" class="text-muted">Privacy</a> ·
+                    <a href="#" class="text-muted">Terms</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+</div>
+
+<!-- Floating CTA for mobile -->
+<div class="d-lg-none" style="position: fixed; bottom: 20px; left: 20px; right: 20px; z-index: 9999;">
+    {% if user.is_authenticated %}
+        <a href="{% url 'app:dashboard' %}" class="btn-hero-primary" style="width: 100%; justify-content: center; padding: 1rem;">
+            <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+        </a>
+    {% else %}
+        <a href="{% url 'app:register' %}" class="btn-hero-primary" style="width: 100%; justify-content: center; padding: 1rem;">
+            <i class="fas fa-crown me-2"></i>Bepul boshlash
+        </a>
+    {% endif %}
+</div>
+
+<!-- Scroll to top button -->
+<button id="scrollTop" class="btn" style="position: fixed; bottom: 80px; right: 20px; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; display: none; align-items: center; justify-content: center; cursor: pointer; z-index: 9999; box-shadow: 0 10px 20px -5px rgba(99,102,241,0.5);">
+    <i class="fas fa-arrow-up"></i>
+</button>
+
+<script>
+    // Scroll to top button
+    const scrollTopBtn = document.getElementById('scrollTop');
+
+    window.addEventListener('scroll', function() {
+        if (window.scrollY > 500) {
+            scrollTopBtn.style.display = 'flex';
+        } else {
+            scrollTopBtn.style.display = 'none';
+        }
+    });
+
+    scrollTopBtn.addEventListener('click', function() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    });
+
+    // Animate stats numbers on scroll
+    const stats = document.querySelectorAll('.stat-number');
+    let animated = false;
+
+    function animateStats() {
+        if (animated) return;
+
+        stats.forEach(stat => {
+            const target = parseInt(stat.textContent);
+            let current = 0;
+            const increment = target / 50;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    stat.textContent = target + '+';
+                    clearInterval(timer);
+                } else {
+                    stat.textContent = Math.floor(current) + '+';
+                }
+            }, 30);
+        });
+
+        animated = true;
+    }
+
+    // Intersection Observer for stats
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                animateStats();
+                observer.unobserve(entry.target);
+            }
+        });
+    });
+
+    const heroSection = document.querySelector('.hero-stats');
+    if (heroSection) {
+        observer.observe(heroSection);
+    }
+
+    // Accordion icons
+    document.querySelectorAll('.accordion-button').forEach(button => {
+        button.addEventListener('click', function() {
+            const icon = this.querySelector('i');
+            if (icon) {
+                icon.style.transform = this.classList.contains('collapsed') ? 'rotate(0)' : 'rotate(90deg)';
+            }
+        });
+    });
+
+    // Newsletter form (placeholder)
+    const newsletterForm = document.querySelector('.newsletter-form');
+    if (newsletterForm) {
+        newsletterForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for subscribing!');
+        });
+    }
+
+    // Lazy load images
+    const images = document.querySelectorAll('img[data-src]');
+    const imageObserver = new IntersectionObserver((entries, observer) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const img = entry.target;
+                img.src = img.dataset.src;
+                img.removeAttribute('data-src');
+                observer.unobserve(img);
+            }
+        });
+    });
+
+    images.forEach(img => imageObserver.observe(img));
+
+    // Mobile menu close on click
+    const navLinks = document.querySelectorAll('.nav-link');
+    const navbarCollapse = document.getElementById('navbarNav');
+
+    if (navbarCollapse) {
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if (window.innerWidth < 992) {
+                    const bsCollapse = new bootstrap.Collapse(navbarCollapse, { toggle: false });
+                    bsCollapse.hide();
+                }
+            });
+        });
+    }
+</script>
+
+<!-- Structured data for SEO -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "iPage.uz",
+    "url": "https://ipage.uz",
+    "description": "Shaxsiy mini sahifa yaratish platformasi",
+    "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://ipage.uz/search?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+    }
+}
+</script>
+{% endblock %}

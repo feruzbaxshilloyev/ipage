@@ -1,0 +1,737 @@
+{% extends 'app/base.html' %}
+{% load static %}
+
+{% block title %}Linklarni tartiblash | iPage.uz{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+        --primary: #6366f1;
+        --secondary: #8b5cf6;
+        --success: #10b981;
+        --danger: #ef4444;
+        --dark: #0f172a;
+        --glass-bg: rgba(255, 255, 255, 0.08);
+        --glass-border: rgba(255, 255, 255, 0.12);
+        --glass-blur: blur(16px);
+    }
+
+    .page-header {
+        margin-bottom: 2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-header h2 {
+        font-size: 2.4rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #fff, #e0e7ff, #c7d2fe);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.3rem;
+        font-family: 'Outfit', sans-serif;
+    }
+
+    .page-header p {
+        color: rgba(255,255,255,0.7);
+        font-size: 1.1rem;
+        margin: 0;
+    }
+
+    .header-actions {
+        display: flex;
+        gap: 1rem;
+    }
+
+    .btn-header {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 40px;
+        padding: 0.8rem 1.5rem;
+        color: white;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(8px);
+    }
+
+    .btn-header:hover {
+        background: rgba(255,255,255,0.1);
+        transform: translateY(-2px);
+        border-color: var(--primary);
+    }
+
+    /* Reorder card */
+    .reorder-card {
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--glass-border);
+        border-radius: 40px;
+        padding: 2rem;
+        box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.5);
+        animation: slideUp 0.5s ease;
+    }
+
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .reorder-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .reorder-header i {
+        font-size: 2rem;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .reorder-header h3 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        margin: 0;
+        background: linear-gradient(135deg, #fff, #e0e7ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* Info box */
+    .info-box {
+        background: rgba(255,255,255,0.05);
+        border-radius: 24px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .info-box i {
+        font-size: 2rem;
+        color: var(--primary);
+    }
+
+    .info-box p {
+        margin: 0;
+        color: rgba(255,255,255,0.8);
+    }
+
+    .info-box small {
+        color: rgba(255,255,255,0.5);
+        display: block;
+        margin-top: 0.3rem;
+    }
+
+    /* Links container */
+    .links-container {
+        margin: 2rem 0;
+        min-height: 300px;
+    }
+
+    .link-item {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 20px;
+        padding: 1.2rem 1.5rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        cursor: grab;
+        transition: all 0.3s ease;
+        position: relative;
+        backdrop-filter: blur(8px);
+        user-select: none;
+    }
+
+    .link-item:active {
+        cursor: grabbing;
+        opacity: 0.9;
+    }
+
+    .link-item.dragging {
+        opacity: 0.5;
+        transform: scale(1.02);
+        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+    }
+
+    .link-item.over {
+        border: 2px dashed var(--primary);
+        background: rgba(99, 102, 241, 0.1);
+        transform: scale(1.01);
+    }
+
+    .link-item:hover {
+        background: rgba(255,255,255,0.08);
+        transform: translateX(5px);
+    }
+
+    .drag-handle {
+        width: 40px;
+        height: 40px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(255,255,255,0.5);
+        font-size: 1.2rem;
+        transition: all 0.3s ease;
+    }
+
+    .link-item:hover .drag-handle {
+        background: rgba(255,255,255,0.15);
+        color: white;
+    }
+
+    .link-icon {
+        width: 50px;
+        height: 50px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .link-info {
+        flex: 1;
+    }
+
+    .link-title {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: white;
+        margin-bottom: 0.2rem;
+    }
+
+    .link-url {
+        font-size: 0.85rem;
+        color: rgba(255,255,255,0.6);
+        word-break: break-all;
+    }
+
+    .link-order {
+        width: 60px;
+        height: 40px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        color: var(--primary);
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .link-order input {
+        width: 100%;
+        height: 100%;
+        background: transparent;
+        border: none;
+        text-align: center;
+        color: white;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+
+    .link-order input:focus {
+        outline: none;
+        color: var(--primary);
+    }
+
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: rgba(255,255,255,0.03);
+        border-radius: 30px;
+        border: 2px dashed rgba(255,255,255,0.1);
+    }
+
+    .empty-state i {
+        font-size: 4rem;
+        color: rgba(255,255,255,0.2);
+        margin-bottom: 1rem;
+    }
+
+    .empty-state h4 {
+        color: white;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        color: rgba(255,255,255,0.5);
+        margin-bottom: 1.5rem;
+    }
+
+    /* Action buttons */
+    .action-buttons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-action {
+        padding: 1rem 2.2rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .btn-back {
+        background: rgba(255,255,255,0.1);
+        color: white;
+        border: 1px solid rgba(255,255,255,0.2);
+        backdrop-filter: blur(8px);
+    }
+
+    .btn-back:hover {
+        background: rgba(255,255,255,0.15);
+        transform: translateX(-5px);
+    }
+
+    .btn-save {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        box-shadow: 0 10px 20px -5px rgba(99,102,241,0.4);
+    }
+
+    .btn-save:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px -5px rgba(99,102,241,0.6);
+    }
+
+    .btn-auto {
+        background: rgba(255,255,255,0.05);
+        color: white;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .btn-auto:hover {
+        background: rgba(255,255,255,0.1);
+        transform: translateY(-2px);
+    }
+
+    /* Auto order preview */
+    .auto-preview {
+        background: rgba(255,255,255,0.03);
+        border-radius: 20px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .auto-preview i {
+        color: var(--success);
+    }
+
+    .auto-preview span {
+        color: rgba(255,255,255,0.8);
+        font-size: 0.95rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .page-header h2 {
+            font-size: 2rem;
+        }
+
+        .reorder-card {
+            padding: 1.5rem;
+        }
+
+        .reorder-header h3 {
+            font-size: 1.5rem;
+        }
+
+        .link-item {
+            flex-wrap: wrap;
+            padding: 1rem;
+        }
+
+        .link-info {
+            width: 100%;
+            margin-left: 0;
+            margin-top: 0.5rem;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn-action {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h2><i class="fas fa-sort-amount-down me-3" style="color: var(--primary);"></i>Linklarni tartiblash</h2>
+            <p>Linklaringizni drag & drop orqali joylashtiring</p>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'app:dashboard' %}" class="btn-header">
+                <i class="fas fa-arrow-left"></i>
+                <span>Dashboard</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="reorder-card">
+                <div class="reorder-header">
+                    <i class="fas fa-grip-lines"></i>
+                    <h3>Linklar tartibi</h3>
+                </div>
+
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <p>Linklarni sudrab olib (drag & drop) istalgan joyga qo'yishingiz mumkin</p>
+                        <small>Yoki o'ngdagi maydonga tartib raqamini yozib, avtomatik tartiblash tugmasini bosing</small>
+                    </div>
+                </div>
+
+                {% if links %}
+                <form method="post" id="reorderForm">
+                    {% csrf_token %}
+                    
+                    <!-- Links container for drag & drop -->
+                    <div class="links-container" id="linksContainer">
+                        {% for link in links %}
+                        <div class="link-item" data-id="{{ link.id }}" data-order="{{ forloop.counter0 }}" draggable="true">
+                            <div class="drag-handle">
+                                <i class="fas fa-grip-vertical"></i>
+                            </div>
+                            
+                            <div class="link-icon">
+                                {% if link.icon %}
+                                    <i class="{{ link.icon }}"></i>
+                                {% elif link.platform == 'telegram' %}
+                                    <i class="fab fa-telegram" style="color: #0088cc;"></i>
+                                {% elif link.platform == 'instagram' %}
+                                    <i class="fab fa-instagram" style="color: #e4405f;"></i>
+                                {% elif link.platform == 'github' %}
+                                    <i class="fab fa-github"></i>
+                                {% elif link.platform == 'youtube' %}
+                                    <i class="fab fa-youtube" style="color: #ff0000;"></i>
+                                {% elif link.platform == 'twitter' %}
+                                    <i class="fab fa-twitter" style="color: #1da1f2;"></i>
+                                {% elif link.platform == 'linkedin' %}
+                                    <i class="fab fa-linkedin" style="color: #0077b5;"></i>
+                                {% else %}
+                                    <i class="fas fa-link"></i>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="link-info">
+                                <div class="link-title">{{ link.title|default:link.platform|title }}</div>
+                                <div class="link-url">{{ link.url|truncatechars:60 }}</div>
+                            </div>
+                            
+                            <div class="link-order">
+                                <input type="number" name="order_{{ link.id }}" value="{{ forloop.counter0 }}" min="0" class="order-input" data-id="{{ link.id }}">
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Auto order preview (hidden by default) -->
+                    <div class="auto-preview" id="autoPreview" style="display: none;">
+                        <i class="fas fa-check-circle"></i>
+                        <span id="autoPreviewMessage"></span>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button type="button" class="btn-action btn-auto" onclick="autoOrder()">
+                            <i class="fas fa-magic"></i>
+                            <span>Avtomatik tartiblash</span>
+                        </button>
+                        <a href="{% url 'app:dashboard' %}" class="btn-action btn-back">
+                            <i class="fas fa-times"></i>
+                            <span>Bekor qilish</span>
+                        </a>
+                        <button type="submit" class="btn-action btn-save">
+                            <i class="fas fa-save"></i>
+                            <span>Saqlash</span>
+                        </button>
+                    </div>
+                </form>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-link-slash"></i>
+                    <h4>Hech qanday link mavjud emas</h4>
+                    <p>Avval link qo'shing, so'ng ularni tartiblashingiz mumkin</p>
+                    <a href="{% url 'app:add_social_link' %}" class="btn-action btn-save">
+                        <i class="fas fa-plus"></i>
+                        <span>Link qo'shish</span>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Drag and Drop functionality
+    const linksContainer = document.getElementById('linksContainer');
+    let draggedItem = null;
+
+    if (linksContainer) {
+        // Add dragstart event to all draggable items
+        document.querySelectorAll('.link-item[draggable="true"]').forEach(item => {
+            item.addEventListener('dragstart', handleDragStart);
+            item.addEventListener('dragend', handleDragEnd);
+            item.addEventListener('dragover', handleDragOver);
+            item.addEventListener('dragleave', handleDragLeave);
+            item.addEventListener('drop', handleDrop);
+        });
+    }
+
+    function handleDragStart(e) {
+        draggedItem = this;
+        this.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/html', this.innerHTML);
+        
+        // For Firefox
+        e.dataTransfer.setDragImage(this, 0, 0);
+    }
+
+    function handleDragEnd(e) {
+        this.classList.remove('dragging');
+        document.querySelectorAll('.link-item').forEach(item => {
+            item.classList.remove('over');
+        });
+    }
+
+    function handleDragOver(e) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        
+        if (this !== draggedItem) {
+            this.classList.add('over');
+        }
+    }
+
+    function handleDragLeave(e) {
+        this.classList.remove('over');
+    }
+
+    function handleDrop(e) {
+        e.preventDefault();
+        this.classList.remove('over');
+        
+        if (draggedItem && this !== draggedItem) {
+            // Get all items
+            const items = [...document.querySelectorAll('.link-item')];
+            const draggedIndex = items.indexOf(draggedItem);
+            const targetIndex = items.indexOf(this);
+            
+            if (draggedIndex < targetIndex) {
+                // Move down
+                this.parentNode.insertBefore(draggedItem, this.nextSibling);
+            } else {
+                // Move up
+                this.parentNode.insertBefore(draggedItem, this);
+            }
+            
+            // Update order numbers
+            updateOrderNumbers();
+        }
+    }
+
+    // Update order numbers based on current positions
+    function updateOrderNumbers() {
+        const items = document.querySelectorAll('.link-item');
+        items.forEach((item, index) => {
+            const orderInput = item.querySelector('.order-input');
+            if (orderInput) {
+                orderInput.value = index;
+            }
+        });
+        
+        // Show auto preview
+        showAutoPreview('Tartib yangilandi');
+    }
+
+    // Auto order function
+    function autoOrder() {
+        const items = [...document.querySelectorAll('.link-item')];
+        
+        // Sort by current order value
+        items.sort((a, b) => {
+            const aVal = parseInt(a.querySelector('.order-input').value) || 0;
+            const bVal = parseInt(b.querySelector('.order-input').value) || 0;
+            return aVal - bVal;
+        });
+        
+        // Reorder DOM
+        const container = document.getElementById('linksContainer');
+        items.forEach(item => {
+            container.appendChild(item);
+        });
+        
+        // Update order numbers sequentially
+        items.forEach((item, index) => {
+            const orderInput = item.querySelector('.order-input');
+            if (orderInput) {
+                orderInput.value = index;
+            }
+        });
+        
+        showAutoPreview('Linklar avtomatik tartiblandi!', 'success');
+    }
+
+    // Show auto preview message
+    function showAutoPreview(message, type = 'info') {
+        const preview = document.getElementById('autoPreview');
+        const previewMessage = document.getElementById('autoPreviewMessage');
+        
+        if (preview && previewMessage) {
+            previewMessage.textContent = message;
+            preview.style.display = 'flex';
+            
+            setTimeout(() => {
+                preview.style.display = 'none';
+            }, 3000);
+        }
+    }
+
+    // Form validation
+    document.getElementById('reorderForm')?.addEventListener('submit', function(e) {
+        // Check for duplicate orders
+        const orders = [];
+        const inputs = document.querySelectorAll('.order-input');
+        let hasDuplicate = false;
+        
+        inputs.forEach(input => {
+            const val = input.value;
+            if (orders.includes(val) && val !== '') {
+                hasDuplicate = true;
+            }
+            orders.push(val);
+        });
+        
+        if (hasDuplicate) {
+            e.preventDefault();
+            alert('Iltimos, har bir link uchun unikal tartib raqami kiriting!');
+            return;
+        }
+        
+        // Show loading state
+        const submitBtn = this.querySelector('button[type="submit"]');
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Saqlanmoqda...</span>';
+        submitBtn.disabled = true;
+    });
+
+    // Keyboard navigation
+    document.querySelectorAll('.order-input').forEach(input => {
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                autoOrder();
+            }
+        });
+    });
+
+    // Touch support for mobile
+    if ('ontouchstart' in window) {
+        document.querySelectorAll('.link-item').forEach(item => {
+            item.addEventListener('touchstart', handleTouchStart, { passive: false });
+            item.addEventListener('touchmove', handleTouchMove, { passive: false });
+            item.addEventListener('touchend', handleTouchEnd);
+        });
+    }
+
+    let touchStarted = false;
+    let touchItem = null;
+    let touchStartY = 0;
+
+    function handleTouchStart(e) {
+        e.preventDefault();
+        touchStarted = true;
+        touchItem = this;
+        touchStartY = e.touches[0].clientY;
+        this.classList.add('dragging');
+    }
+
+    function handleTouchMove(e) {
+        if (!touchStarted) return;
+        e.preventDefault();
+        
+        const touchY = e.touches[0].clientY;
+        const items = [...document.querySelectorAll('.link-item')];
+        const currentIndex = items.indexOf(touchItem);
+        
+        // Find where to insert
+        for (let i = 0; i < items.length; i++) {
+            if (i === currentIndex) continue;
+            
+            const rect = items[i].getBoundingClientRect();
+            if (touchY < rect.bottom && touchY > rect.top) {
+                if (i < currentIndex) {
+                    // Move up
+                    touchItem.parentNode.insertBefore(touchItem, items[i]);
+                } else {
+                    // Move down
+                    touchItem.parentNode.insertBefore(touchItem, items[i].nextSibling);
+                }
+                updateOrderNumbers();
+                break;
+            }
+        }
+    }
+
+    function handleTouchEnd(e) {
+        e.preventDefault();
+        touchStarted = false;
+        if (touchItem) {
+            touchItem.classList.remove('dragging');
+            touchItem = null;
+        }
+        updateOrderNumbers();
+    }
+</script>
+{% endblock %}

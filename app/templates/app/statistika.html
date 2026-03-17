@@ -1,0 +1,1100 @@
+{% extends 'app/base.html' %}
+{% load static %}
+{% load abs_filter %}
+
+
+{% block title %}Statistika | iPage.uz{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+        --primary: #6366f1;
+        --primary-light: #818cf8;
+        --primary-dark: #4f46e5;
+        --secondary: #8b5cf6;
+        --accent: #ec4899;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --dark: #0f172a;
+        --glass-bg: rgba(255, 255, 255, 0.08);
+        --glass-border: rgba(255, 255, 255, 0.12);
+        --glass-blur: blur(16px);
+        --text-primary: #f8fafc;
+        --text-secondary: #cbd5e1;
+        --text-muted: #94a3b8;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Outfit', sans-serif;
+        background: linear-gradient(135deg, #1e1b4b, #312e81, #3730a3);
+        min-height: 100vh;
+        color: var(--text-primary);
+    }
+
+    .container {
+        width: 100%;
+        padding-right: 15px;
+        padding-left: 15px;
+        margin-right: auto;
+        margin-left: auto;
+    }
+
+    /* Header */
+    .page-header {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-header h2 {
+        font-size: clamp(1.8rem, 6vw, 2.4rem);
+        font-weight: 700;
+        background: linear-gradient(135deg, #fff, #e0e7ff, #c7d2fe);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.3rem;
+        font-family: 'Outfit', sans-serif;
+        line-height: 1.2;
+    }
+
+    .page-header h2 i {
+        font-size: clamp(1.5rem, 5vw, 2rem);
+    }
+
+    .page-header p {
+        color: var(--text-secondary);
+        font-size: clamp(0.9rem, 3vw, 1.1rem);
+        margin: 0;
+    }
+
+    /* Date range - mobile uchun scroll */
+    .date-range-wrapper {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 0.5rem;
+        margin: 0 -15px;
+        padding: 0 15px 0.5rem;
+    }
+
+    .date-range {
+        display: inline-flex;
+        gap: 0.5rem;
+        background: rgba(255,255,255,0.05);
+        padding: 0.5rem;
+        border-radius: 60px;
+        border: 1px solid rgba(255,255,255,0.08);
+        backdrop-filter: blur(8px);
+        min-width: min-content;
+    }
+
+    .range-btn {
+        padding: 0.6rem 1.2rem;
+        border-radius: 40px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: var(--text-secondary);
+        background: transparent;
+        border: none;
+        white-space: nowrap;
+    }
+
+    .range-btn:hover {
+        color: white;
+        background: rgba(255,255,255,0.05);
+    }
+
+    .range-btn.active {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        box-shadow: 0 5px 15px -5px rgba(99, 102, 241, 0.4);
+    }
+
+    /* Stats cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        padding: 1.2rem 1rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+    }
+
+    .stat-card:active {
+        transform: scale(0.98);
+    }
+
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.2));
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        color: white;
+        margin-bottom: 0.8rem;
+    }
+
+    .stat-label {
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 0.3rem;
+    }
+
+    .stat-value {
+        font-size: clamp(1.4rem, 5vw, 2rem);
+        font-weight: 700;
+        background: linear-gradient(135deg, #fff, #e0e7ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        line-height: 1.2;
+        margin-bottom: 0.3rem;
+    }
+
+    .stat-change {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.75rem;
+        padding: 0.2rem 0.6rem;
+        border-radius: 40px;
+        background: rgba(255,255,255,0.05);
+        width: fit-content;
+    }
+
+    .change-up {
+        color: var(--success);
+    }
+
+    .change-down {
+        color: var(--danger);
+    }
+
+    /* Charts */
+    .charts-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .chart-card {
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--glass-border);
+        border-radius: 28px;
+        padding: 1.2rem;
+    }
+
+    .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .chart-header h3 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .chart-header h3 i {
+        color: var(--primary);
+        font-size: 1rem;
+    }
+
+    .chart-total {
+        background: rgba(255,255,255,0.05);
+        padding: 0.3rem 0.8rem;
+        border-radius: 40px;
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        border: 1px solid rgba(255,255,255,0.05);
+        white-space: nowrap;
+    }
+
+    .chart-container {
+        width: 100%;
+        height: 250px;
+        position: relative;
+    }
+
+    /* Top links */
+    .top-links-section {
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--glass-border);
+        border-radius: 28px;
+        padding: 1.2rem;
+        margin-bottom: 2rem;
+    }
+
+    .section-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        margin-bottom: 1.2rem;
+    }
+
+    .section-header h3 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .section-header h3 i {
+        color: var(--primary);
+    }
+
+    /* Mobile card view for links */
+    .links-mobile-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .link-mobile-card {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.05);
+        border-radius: 20px;
+        padding: 1rem;
+    }
+
+    .link-mobile-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .link-mobile-icon {
+        width: 48px;
+        height: 48px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+
+    .link-mobile-info {
+        flex: 1;
+    }
+
+    .link-mobile-platform {
+        font-weight: 600;
+        font-size: 1rem;
+        margin-bottom: 0.2rem;
+    }
+
+    .link-mobile-url {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        word-break: break-all;
+    }
+
+    .link-mobile-stats {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 0.8rem;
+        border-top: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .link-mobile-clicks {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .click-badge {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        padding: 0.3rem 1rem;
+        border-radius: 40px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .progress-mobile {
+        width: 100px;
+        height: 6px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    /* Desktop table (hidden on mobile) */
+    .top-links-table {
+        display: none;
+    }
+
+    /* Geographic stats */
+    .geo-section {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .geo-card {
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--glass-border);
+        border-radius: 28px;
+        padding: 1.2rem;
+    }
+
+    .geo-list {
+        margin-top: 1rem;
+    }
+
+    .geo-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.8rem 0;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .geo-item:last-child {
+        border-bottom: none;
+    }
+
+    .geo-location {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    .geo-flag {
+        width: 32px;
+        height: 32px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+
+    .geo-percent {
+        font-weight: 600;
+        color: white;
+        font-size: 0.9rem;
+    }
+
+    .geo-bar {
+        width: 80px;
+        height: 6px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 10px;
+        margin-left: 0.5rem;
+    }
+
+    .geo-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+        border-radius: 10px;
+    }
+
+    /* Device stats */
+    .device-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.8rem;
+        margin-top: 1rem;
+    }
+
+    .device-item {
+        text-align: center;
+        padding: 1rem;
+        background: rgba(255,255,255,0.03);
+        border-radius: 18px;
+        border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .device-icon {
+        font-size: 1.5rem;
+        color: var(--primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .device-name {
+        font-weight: 600;
+        color: white;
+        font-size: 0.9rem;
+        margin-bottom: 0.2rem;
+    }
+
+    .device-percent {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+    }
+
+    /* Export buttons */
+    .export-buttons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.8rem;
+        margin-top: 2rem;
+    }
+
+    .btn-export {
+        padding: 0.8rem;
+        border-radius: 40px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        color: white;
+        font-weight: 500;
+        font-size: 0.9rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-export:active {
+        transform: scale(0.95);
+    }
+
+    .btn-export i {
+        font-size: 1rem;
+    }
+
+    /* Tablet styles */
+    @media (min-width: 768px) {
+        .container {
+            max-width: 720px;
+        }
+
+        .page-header {
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stats-grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .charts-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .geo-section {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .device-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .link-mobile-card {
+            display: none;
+        }
+
+        .top-links-table {
+            display: block;
+            overflow-x: auto;
+        }
+
+        .export-buttons {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn-export {
+            padding: 0.8rem 1.5rem;
+        }
+    }
+
+    /* Desktop styles */
+    @media (min-width: 992px) {
+        .container {
+            max-width: 960px;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .btn-export:hover {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+        }
+    }
+
+    @media (min-width: 1200px) {
+        .container {
+            max-width: 1140px;
+        }
+    }
+
+    /* Table styles */
+    .top-links-table table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 600px;
+    }
+
+    .top-links-table th {
+        text-align: left;
+        padding: 1rem;
+        color: var(--text-muted);
+        font-weight: 500;
+        font-size: 0.9rem;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .top-links-table td {
+        padding: 1rem;
+        color: var(--text-primary);
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .link-platform {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+    }
+
+    .platform-icon {
+        width: 36px;
+        height: 36px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+    }
+
+    .link-url {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        max-width: 200px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .click-progress {
+        width: 100%;
+        height: 6px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary), var(--secondary));
+        border-radius: 10px;
+    }
+
+    .click-count {
+        font-weight: 600;
+        color: white;
+        background: rgba(255,255,255,0.05);
+        padding: 0.3rem 1rem;
+        border-radius: 40px;
+        display: inline-block;
+        font-size: 0.9rem;
+    }
+
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 2rem;
+        color: var(--text-muted);
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        opacity: 0.5;
+        margin-bottom: 1rem;
+    }
+</style>
+
+<div class="container">
+    <!-- Header -->
+    <div class="page-header">
+        <div>
+            <h2><i class="fas fa-chart-line me-2"></i>Statistika</h2>
+            <p>Profilingiz ko'rishlari haqida batafsil ma'lumot</p>
+        </div>
+        <div class="date-range-wrapper">
+            <div class="date-range">
+                <button class="range-btn active" data-range="7">7 kun</button>
+                <button class="range-btn" data-range="30">30 kun</button>
+                <button class="range-btn" data-range="90">3 oy</button>
+                <button class="range-btn" data-range="365">1 yil</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-eye"></i>
+            </div>
+            <div class="stat-label">Umumiy</div>
+            <div class="stat-value" id="totalViews">{{ total_views|default:"0" }}</div>
+            {% if total_change %}
+            <div class="stat-change {% if total_change > 0 %}change-up{% else %}change-down{% endif %}">
+                <i class="fas fa-arrow-{% if total_change > 0 %}up{% else %}down{% endif %}"></i>
+                <span>{{ total_change|abs }}%</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-calendar-day"></i>
+            </div>
+            <div class="stat-label">Bugun</div>
+            <div class="stat-value" id="todayViews">{{ today_views|default:"0" }}</div>
+            {% if today_change %}
+            <div class="stat-change {% if today_change > 0 %}change-up{% else %}change-down{% endif %}">
+                <i class="fas fa-arrow-{% if today_change > 0 %}up{% else %}down{% endif %}"></i>
+                <span>{{ today_change|abs }}%</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-calendar-week"></i>
+            </div>
+            <div class="stat-label">Hafta</div>
+            <div class="stat-value" id="weekViews">{{ week_views|default:"0" }}</div>
+            {% if week_change %}
+            <div class="stat-change {% if week_change > 0 %}change-up{% else %}change-down{% endif %}">
+                <i class="fas fa-arrow-{% if week_change > 0 %}up{% else %}down{% endif %}"></i>
+                <span>{{ week_change|abs }}%</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-calendar-alt"></i>
+            </div>
+            <div class="stat-label">Oy</div>
+            <div class="stat-value" id="monthViews">{{ month_views|default:"0" }}</div>
+            {% if month_change %}
+            <div class="stat-change {% if month_change > 0 %}change-up{% else %}change-down{% endif %}">
+                <i class="fas fa-arrow-{% if month_change > 0 %}up{% else %}down{% endif %}"></i>
+                <span>{{ month_change|abs }}%</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="charts-grid">
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3><i class="fas fa-calendar-day"></i> Kunlik</h3>
+                <span class="chart-total">7 kun</span>
+            </div>
+            <div class="chart-container">
+                <canvas id="dailyChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3><i class="fas fa-calendar-alt"></i> Oylik</h3>
+                <span class="chart-total">30 kun</span>
+            </div>
+            <div class="chart-container">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Links -->
+    <div class="top-links-section">
+        <div class="section-header">
+            <h3><i class="fas fa-link"></i> Eng ko'p bosilgan linklar</h3>
+            <span class="chart-total">Jami {{ total_clicks|default:"0" }} marta</span>
+        </div>
+
+        <!-- Mobile View -->
+        <div class="links-mobile-grid">
+            {% for link in top_links %}
+            <div class="link-mobile-card">
+                <div class="link-mobile-header">
+                    <div class="link-mobile-icon">
+                        {% if link.platform == 'telegram' %}
+                            <i class="fab fa-telegram" style="color: #0088cc;"></i>
+                        {% elif link.platform == 'instagram' %}
+                            <i class="fab fa-instagram" style="color: #e4405f;"></i>
+                        {% elif link.platform == 'github' %}
+                            <i class="fab fa-github"></i>
+                        {% elif link.platform == 'youtube' %}
+                            <i class="fab fa-youtube" style="color: #ff0000;"></i>
+                        {% elif link.platform == 'twitter' %}
+                            <i class="fab fa-twitter" style="color: #1da1f2;"></i>
+                        {% elif link.platform == 'linkedin' %}
+                            <i class="fab fa-linkedin" style="color: #0077b5;"></i>
+                        {% else %}
+                            <i class="fas fa-link" style="color: var(--primary);"></i>
+                        {% endif %}
+                    </div>
+                    <div class="link-mobile-info">
+                        <div class="link-mobile-platform">{{ link.platform|title }}</div>
+                        <div class="link-mobile-url">{{ link.url|truncatechars:30 }}</div>
+                    </div>
+                </div>
+                <div class="link-mobile-stats">
+                    <div class="link-mobile-clicks">
+                        <span class="click-badge">{{ link.clicks }}</span>
+                        <span>marta</span>
+                    </div>
+                    <div class="progress-mobile">
+                        <div class="progress-bar" style="width: {{ link.percentage }}%;"></div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-chart-line"></i>
+                <p>Ma'lumot yo'q</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Desktop Table -->
+        <div class="top-links-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Platforma</th>
+                        <th>Link</th>
+                        <th>Bosilishlar</th>
+                        <th>Foiz</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for link in top_links %}
+                    <tr>
+                        <td>
+                            <div class="link-platform">
+                                <div class="platform-icon">
+                                    {% if link.platform == 'telegram' %}
+                                        <i class="fab fa-telegram" style="color: #0088cc;"></i>
+                                    {% elif link.platform == 'instagram' %}
+                                        <i class="fab fa-instagram" style="color: #e4405f;"></i>
+                                    {% elif link.platform == 'github' %}
+                                        <i class="fab fa-github"></i>
+                                    {% elif link.platform == 'youtube' %}
+                                        <i class="fab fa-youtube" style="color: #ff0000;"></i>
+                                    {% elif link.platform == 'twitter' %}
+                                        <i class="fab fa-twitter" style="color: #1da1f2;"></i>
+                                    {% elif link.platform == 'linkedin' %}
+                                        <i class="fab fa-linkedin" style="color: #0077b5;"></i>
+                                    {% else %}
+                                        <i class="fas fa-link" style="color: var(--primary);"></i>
+                                    {% endif %}
+                                </div>
+                                <span>{{ link.platform|title }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="link-url">{{ link.url }}</div>
+                        </td>
+                        <td>
+                            <span class="click-count">{{ link.clicks }}</span>
+                        </td>
+                        <td style="width: 200px;">
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <div class="click-progress">
+                                    <div class="progress-bar" style="width: {{ link.percentage }}%;"></div>
+                                </div>
+                                <span class="percentage-text">{{ link.percentage }}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="empty-state">
+                            <p>Ma'lumot yo'q</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Geographic and Device Stats -->
+    <div class="geo-section">
+        <div class="geo-card">
+            <div class="section-header">
+                <h3><i class="fas fa-map-marker-alt"></i> Geografiya</h3>
+                <span class="chart-total">{{ total_countries|default:"0" }} ta</span>
+            </div>
+
+            <div class="geo-list">
+                {% for country in top_countries %}
+                <div class="geo-item">
+                    <div class="geo-location">
+                        <div class="geo-flag">
+                            <i class="fas fa-flag"></i>
+                        </div>
+                        <span>{{ country.name }}</span>
+                    </div>
+                    <div style="display: flex; align-items: center;">
+                        <span class="geo-percent">{{ country.percentage }}%</span>
+                        <div class="geo-bar">
+                            <div class="geo-fill" style="width: {{ country.percentage }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-state">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <p>Ma'lumot yo'q</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="geo-card">
+            <div class="section-header">
+                <h3><i class="fas fa-mobile-alt"></i> Qurilmalar</h3>
+                <span class="chart-total">{{ total_devices|default:"0" }} ta</span>
+            </div>
+
+            <div class="device-grid">
+                <div class="device-item">
+                    <div class="device-icon">
+                        <i class="fas fa-mobile-alt"></i>
+                    </div>
+                    <div class="device-name">Mobile</div>
+                    <div class="device-percent">{{ device_stats.mobile|default:"0" }}%</div>
+                </div>
+                <div class="device-item">
+                    <div class="device-icon">
+                        <i class="fas fa-tablet-alt"></i>
+                    </div>
+                    <div class="device-name">Tablet</div>
+                    <div class="device-percent">{{ device_stats.tablet|default:"0" }}%</div>
+                </div>
+                <div class="device-item">
+                    <div class="device-icon">
+                        <i class="fas fa-desktop"></i>
+                    </div>
+                    <div class="device-name">Desktop</div>
+                    <div class="device-percent">{{ device_stats.desktop|default:"0" }}%</div>
+                </div>
+                <div class="device-item">
+                    <div class="device-icon">
+                        <i class="fas fa-question-circle"></i>
+                    </div>
+                    <div class="device-name">Noaniq</div>
+                    <div class="device-percent">{{ device_stats.other|default:"0" }}%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export buttons -->
+    <div class="export-buttons">
+        <button class="btn-export" onclick="exportData('csv')">
+            <i class="fas fa-file-csv"></i>
+            <span>CSV</span>
+        </button>
+        <button class="btn-export" onclick="exportData('pdf')">
+            <i class="fas fa-file-pdf"></i>
+            <span>PDF</span>
+        </button>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script>
+    // Chart data
+    const dailyLabels = {{ daily_labels|safe }};
+    const dailyData = {{ daily_data|safe }};
+    const monthlyLabels = {{ monthly_labels|safe }};
+    const monthlyData = {{ monthly_data|safe }};
+
+    // Initialize charts
+    function initCharts() {
+        // Daily Chart
+        const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+        new Chart(dailyCtx, {
+            type: 'line',
+            data: {
+                labels: dailyLabels,
+                datasets: [{
+                    data: dailyData,
+                    borderColor: '#6366f1',
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    borderWidth: 2,
+                    pointRadius: 3,
+                    pointHoverRadius: 5,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: 'rgba(255,255,255,0.7)' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: 'rgba(255,255,255,0.7)' }
+                    }
+                }
+            }
+        });
+
+        // Monthly Chart
+        const monthlyCtx = document.getElementById('monthlyChart').getContext('2d');
+        new Chart(monthlyCtx, {
+            type: 'line',
+            data: {
+                labels: monthlyLabels,
+                datasets: [{
+                    data: monthlyData,
+                    borderColor: '#8b5cf6',
+                    backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                    borderWidth: 2,
+                    pointRadius: 2,
+                    pointHoverRadius: 4,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(255,255,255,0.05)' },
+                        ticks: { color: 'rgba(255,255,255,0.7)' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            color: 'rgba(255,255,255,0.7)',
+                            maxRotation: 45,
+                            minRotation: 45
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Date range filter
+    document.querySelectorAll('.range-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.range-btn').forEach(b => b.classList.remove('active'));
+            this.classList.add('active');
+            loadDataForRange(this.dataset.range);
+        });
+    });
+
+    function loadDataForRange(range) {
+        fetch(`/api/statistics/?range=${range}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.daily_labels && data.daily_data) {
+                    // Update charts if needed
+                }
+                updateStats(data);
+            });
+    }
+
+    function updateStats(data) {
+        const elements = {
+            totalViews: data.total_views,
+            todayViews: data.today_views,
+            weekViews: data.week_views,
+            monthViews: data.month_views
+        };
+
+        Object.entries(elements).forEach(([id, value]) => {
+            const el = document.getElementById(id);
+            if (el && value !== undefined) el.textContent = value;
+        });
+    }
+
+    function exportData(format) {
+        const range = document.querySelector('.range-btn.active').dataset.range;
+        window.location.href = `/export/statistics/?format=${format}&range=${range}`;
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', initCharts);
+</script>
+
+{% endblock %}

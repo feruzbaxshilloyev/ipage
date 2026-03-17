@@ -1,0 +1,791 @@
+{% extends 'app/base.html' %}
+{% load static %}
+
+{% block title %}Mening themalarim | iPage.uz{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+
+    :root {
+        --primary: #6366f1;
+        --secondary: #8b5cf6;
+        --glass-bg: rgba(255, 255, 255, 0.08);
+        --glass-border: rgba(255, 255, 255, 0.12);
+        --glass-blur: blur(16px);
+    }
+
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .page-header h2 {
+        font-size: 2.4rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #fff, #e0e7ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.3rem;
+    }
+
+    .page-header p {
+        color: rgba(255,255,255,0.7);
+        font-size: 1.1rem;
+    }
+
+    .btn-create {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        text-decoration: none;
+        box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-create:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px -5px rgba(99, 102, 241, 0.6);
+        color: white;
+    }
+
+    /* Stats cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+        background: rgba(255, 255, 255, 0.08);
+        transform: translateY(-5px);
+    }
+
+    .stat-icon {
+        width: 54px;
+        height: 54px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        color: white;
+    }
+
+    .stat-info h3 {
+        font-size: 1.8rem;
+        font-weight: 700;
+        margin-bottom: 0.2rem;
+        color: white;
+    }
+
+    .stat-info p {
+        color: rgba(255,255,255,0.6);
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+    /* Filter tabs */
+    .filter-tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        background: rgba(255,255,255,0.03);
+        padding: 0.5rem;
+        border-radius: 60px;
+        border: 1px solid rgba(255,255,255,0.08);
+        width: fit-content;
+    }
+
+    .filter-tab {
+        padding: 0.8rem 1.8rem;
+        border-radius: 40px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: rgba(255,255,255,0.7);
+        background: transparent;
+        border: none;
+    }
+
+    .filter-tab:hover {
+        color: white;
+        background: rgba(255,255,255,0.05);
+    }
+
+    .filter-tab.active {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        box-shadow: 0 5px 15px -5px rgba(99, 102, 241, 0.4);
+    }
+
+    /* Themes grid */
+    .themes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.8rem;
+        margin-top: 1.5rem;
+    }
+
+    .theme-card {
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 32px;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        position: relative;
+    }
+
+    .theme-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+        border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .theme-preview {
+        height: 160px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .theme-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .theme-card:hover .theme-preview img {
+        transform: scale(1.1);
+    }
+
+    .theme-preview-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(99,102,241,0.2), rgba(139,92,246,0.2));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .theme-card:hover .theme-preview-overlay {
+        opacity: 1;
+    }
+
+    .preview-btn {
+        background: rgba(255,255,255,0.2);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255,255,255,0.3);
+        color: white;
+        padding: 0.6rem 1.2rem;
+        border-radius: 40px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+        transform: translateY(20px);
+        transition: all 0.3s ease;
+    }
+
+    .theme-card:hover .preview-btn {
+        transform: translateY(0);
+    }
+
+    .preview-btn:hover {
+        background: rgba(255,255,255,0.3);
+        color: white;
+    }
+
+    .theme-content {
+        padding: 1.5rem;
+    }
+
+    .theme-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+    }
+
+    .theme-info h3 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 0.3rem;
+        color: white;
+    }
+
+    .theme-meta {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+    }
+
+    .theme-badge {
+        padding: 0.3rem 1rem;
+        border-radius: 40px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .badge-active {
+        background: rgba(34, 197, 94, 0.2);
+        border: 1px solid rgba(34, 197, 94, 0.3);
+        color: #4ade80;
+    }
+
+    .badge-inactive {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: rgba(255,255,255,0.7);
+    }
+
+    .theme-date {
+        color: rgba(255,255,255,0.5);
+        font-size: 0.8rem;
+    }
+
+    /* Color dots */
+    .color-dots {
+        display: flex;
+        gap: 0.5rem;
+        margin: 1rem 0;
+        flex-wrap: wrap;
+    }
+
+    .color-dot {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        border: 2px solid rgba(255,255,255,0.2);
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .color-dot:hover {
+        transform: scale(1.2);
+        border-color: white;
+    }
+
+    /* Theme styles preview */
+    .style-preview {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 1rem 0;
+        font-size: 0.85rem;
+        color: rgba(255,255,255,0.7);
+    }
+
+    .style-preview i {
+        width: 28px;
+        height: 28px;
+        background: rgba(255,255,255,0.08);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary);
+    }
+
+    /* Action buttons */
+    .theme-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 1.2rem;
+        padding-top: 1.2rem;
+        border-top: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .theme-btn {
+        flex: 1;
+        padding: 0.8rem;
+        border-radius: 16px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-edit {
+        background: rgba(99, 102, 241, 0.15);
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        color: white;
+    }
+
+    .btn-edit:hover {
+        background: rgba(99, 102, 241, 0.25);
+        transform: translateY(-2px);
+    }
+
+    .btn-activate {
+        background: rgba(34, 197, 94, 0.15);
+        border: 1px solid rgba(34, 197, 94, 0.3);
+        color: #4ade80;
+    }
+
+    .btn-activate:hover {
+        background: rgba(34, 197, 94, 0.25);
+        transform: translateY(-2px);
+    }
+
+    .btn-delete {
+        background: rgba(239, 68, 68, 0.15);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        color: #f87171;
+    }
+
+    .btn-delete:hover {
+        background: rgba(239, 68, 68, 0.25);
+        transform: translateY(-2px);
+    }
+
+    /* Empty state */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        background: rgba(255,255,255,0.03);
+        border-radius: 40px;
+        border: 2px dashed rgba(255,255,255,0.1);
+        margin-top: 2rem;
+    }
+
+    .empty-state i {
+        font-size: 5rem;
+        color: rgba(255,255,255,0.2);
+        margin-bottom: 1.5rem;
+    }
+
+    .empty-state h3 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: white;
+        margin-bottom: 0.8rem;
+    }
+
+    .empty-state p {
+        color: rgba(255,255,255,0.6);
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+    }
+
+    .empty-state .btn-create {
+        display: inline-flex;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-header h2 {
+            font-size: 2rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-tabs {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .themes-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .theme-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="container">
+    <!-- Header -->
+    <div class="page-header">
+        <div>
+            <h2><i class="fas fa-palette me-3" style="color: var(--primary);"></i>Mening themalarim</h2>
+            <p>Profilingiz uchun theme'lar yarating va boshqaring</p>
+        </div>
+        <a href="{% url 'app:theme_setting' %}" class="btn-create">
+            <i class="fas fa-plus-circle"></i>
+            <span>Yangi theme yaratish</span>
+        </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-palette"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_themes|default:"0" }}</h3>
+                <p>Umumiy themalar</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ active_themes|default:"0" }}</h3>
+                <p>Aktiv themalar</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ recent_themes|default:"0" }}</h3>
+                <p>Oxirgi 30 kun</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-download"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ used_themes|default:"0" }}</h3>
+                <p>Ishlatilgan</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter tabs -->
+    <div class="filter-tabs">
+        <button class="filter-tab active" data-filter="all">Barchasi</button>
+        <button class="filter-tab" data-filter="active">Aktiv</button>
+        <button class="filter-tab" data-filter="inactive">Aktiv emas</button>
+        <button class="filter-tab" data-filter="recent">Oxirgi qo'shilgan</button>
+    </div>
+
+    <!-- Themes grid -->
+    {% if themes %}
+    <div class="themes-grid" id="themesGrid">
+        {% for theme in themes %}
+        <div class="theme-card" data-status="{% if theme.is_active %}active{% else %}inactive{% endif %}" data-date="{{ theme.created_at|date:'Ymd' }}">
+            <!-- Preview -->
+            <div class="theme-preview">
+                {% if theme.custom_background %}
+                    <img src="{{ theme.custom_background.url }}" alt="{{ theme.theme_name }}">
+                {% elif theme.background_image != 'none' %}
+                    {% if theme.background_image == 'abstract' %}
+                        <img src="https://images.unsplash.com/photo-1557683316-973673baf926?w=600&auto=format" alt="Abstract">
+                    {% elif theme.background_image == 'gradient' %}
+                        <img src="https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=600&auto=format" alt="Gradient">
+                    {% elif theme.background_image == 'nature' %}
+                        <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&auto=format" alt="Nature">
+                    {% elif theme.background_image == 'city' %}
+                        <img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=600&auto=format" alt="City">
+                    {% elif theme.background_image == 'tech' %}
+                        <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&auto=format" alt="Tech">
+                    {% endif %}
+                {% else %}
+                    <div style="width:100%; height:100%; background: linear-gradient(135deg, {{ theme.primary_color }}, {{ theme.secondary_color }});"></div>
+                {% endif %}
+                <div class="theme-preview-overlay">
+                    <a href="#" class="preview-btn" onclick="previewTheme('{{ theme.id }}')">
+                        <i class="fas fa-eye me-2"></i>Tezkor ko'rish
+                    </a>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="theme-content">
+                <div class="theme-header">
+                    <div class="theme-info">
+                        <h3>{{ theme.theme_name }}</h3>
+                        <div class="theme-meta">
+                            <span class="theme-badge {% if theme.is_active %}badge-active{% else %}badge-inactive{% endif %}">
+                                <i class="fas {% if theme.is_active %}fa-check-circle{% else %}fa-circle{% endif %}"></i>
+                                {% if theme.is_active %}Aktiv{% else %}Aktiv emas{% endif %}
+                            </span>
+                            <span class="theme-date">
+                                <i class="far fa-calendar me-1"></i>{{ theme.created_at|date:"d.m.Y" }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Color dots -->
+                <div class="color-dots">
+                    <div class="color-dot" style="background: {{ theme.primary_color }};" title="Asosiy rang: {{ theme.primary_color }}"></div>
+                    <div class="color-dot" style="background: {{ theme.secondary_color }};" title="Ikkinchi rang: {{ theme.secondary_color }}"></div>
+                    <div class="color-dot" style="background: {{ theme.background_color }};" title="Fon rangi: {{ theme.background_color }}"></div>
+                    <div class="color-dot" style="background: {{ theme.text_color }};" title="Matn rangi: {{ theme.text_color }}"></div>
+                </div>
+
+                <!-- Style preview -->
+                <div class="style-preview">
+                    <i class="fas fa-font"></i>
+                    <span>{{ theme.font_family }} • {{ theme.get_card_style_display }}</span>
+                </div>
+
+                <!-- Actions -->
+                <div class="theme-actions">
+                    <a href="{% url 'app:theme_edit' theme.id %}" class="theme-btn btn-edit">
+                        <i class="fas fa-edit"></i>
+                        <span>Tahrirlash</span>
+                    </a>
+                    
+                    {% if not theme.is_active %}
+                    <form method="post" action="{% url 'app:theme_activate' theme.id %}" style="flex: 1;">
+                        {% csrf_token %}
+                        <button type="submit" class="theme-btn btn-activate" style="width: 100%;">
+                            <i class="fas fa-bolt"></i>
+                            <span>Aktiv qilish</span>
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <button class="theme-btn btn-delete" onclick="confirmDelete('{{ theme.id }}', '{{ theme.theme_name }}', {{ theme.is_active|lower }})">
+                        <i class="fas fa-trash"></i>
+                        <span>O'chirish</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty state -->
+    <div class="empty-state">
+        <i class="fas fa-palette"></i>
+        <h3>Hozircha theme mavjud emas</h3>
+        <p>Birinchi themangizni yarating va profilingizni shaxsiylashtiring</p>
+        <a href="{% url 'app:theme_setting' %}" class="btn-create">
+            <i class="fas fa-plus-circle me-2"></i>
+            Theme yaratish
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Preview Modal -->
+<div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content" style="background: transparent; border: none;">
+            <div class="modal-body p-0">
+                <div style="position: relative;">
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" style="position: absolute; top: 1rem; right: 1rem; z-index: 1060;"></button>
+                    <div id="modalPreviewContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: #1e293b; border: 1px solid rgba(255,255,255,0.1); border-radius: 24px;">
+            <div class="modal-header border-0">
+                <h5 class="modal-title text-white">Theme o'chirish</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-white">
+                <p id="deleteMessage"></p>
+                <div class="alert alert-warning" id="deleteWarning" style="display: none;">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Aktiv theme o'chirilmaydi!
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+                <form method="post" action="" id="deleteForm" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger" id="confirmDeleteBtn">
+                        <i class="fas fa-trash me-2"></i>O'chirish
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Filter functionality
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const themesGrid = document.getElementById('themesGrid');
+    const themeCards = document.querySelectorAll('.theme-card');
+
+    filterTabs.forEach(tab => {
+        tab.addEventListener('click', function() {
+            // Update active tab
+            filterTabs.forEach(t => t.classList.remove('active'));
+            this.classList.add('active');
+
+            const filter = this.dataset.filter;
+
+            // Filter themes
+            themeCards.forEach(card => {
+                const status = card.dataset.status;
+                
+                if (filter === 'all') {
+                    card.style.display = 'block';
+                } else if (filter === 'active') {
+                    card.style.display = status === 'active' ? 'block' : 'none';
+                } else if (filter === 'inactive') {
+                    card.style.display = status === 'inactive' ? 'block' : 'none';
+                } else if (filter === 'recent') {
+                    // Show themes from last 30 days
+                    const date = parseInt(card.dataset.date);
+                    const thirtyDaysAgo = new Date();
+                    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+                    const threshold = parseInt(thirtyDaysAgo.toISOString().slice(0,10).replace(/-/g,''));
+                    card.style.display = date >= threshold ? 'block' : 'none';
+                }
+            });
+
+            // Show empty message if no themes
+            const visibleCount = Array.from(themeCards).filter(c => c.style.display !== 'none').length;
+            const emptyMessage = document.querySelector('.empty-state');
+            
+            if (visibleCount === 0 && emptyMessage) {
+                emptyMessage.style.display = 'block';
+            } else if (emptyMessage) {
+                emptyMessage.style.display = 'none';
+            }
+        });
+    });
+
+    // Preview theme
+    function previewTheme(themeId) {
+        // Fetch theme preview via AJAX or show sample
+        const modal = new bootstrap.Modal(document.getElementById('previewModal'));
+        
+        // For demo - show a sample preview
+        const previewHtml = `
+            <div style="background: #0f172a; border-radius: 28px; padding: 2rem; color: white;">
+                <h4 class="mb-3">Theme Preview</h4>
+                <p>Bu yerda theme preview ko'rinadi</p>
+            </div>
+        `;
+        
+        document.getElementById('modalPreviewContent').innerHTML = previewHtml;
+        modal.show();
+    }
+
+    // Delete confirmation
+    function confirmDelete(themeId, themeName, isActive) {
+        const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        const deleteForm = document.getElementById('deleteForm');
+        const deleteMessage = document.getElementById('deleteMessage');
+        const deleteWarning = document.getElementById('deleteWarning');
+        const confirmBtn = document.getElementById('confirmDeleteBtn');
+
+        deleteMessage.textContent = `"${themeName}" nomli theme o'chirilsinmi?`;
+
+        if (isActive) {
+            deleteWarning.style.display = 'block';
+            confirmBtn.disabled = true;
+        } else {
+            deleteWarning.style.display = 'none';
+            confirmBtn.disabled = false;
+            deleteForm.action = `{% url 'app:theme_delete' 0 %}`.replace('0', themeId);
+        }
+
+        modal.show();
+    }
+
+    // Color dot tooltips
+    const colorDots = document.querySelectorAll('.color-dot');
+    colorDots.forEach(dot => {
+        dot.addEventListener('click', function() {
+            const color = this.style.background;
+            navigator.clipboard.writeText(color);
+            
+            // Show tooltip
+            const tooltip = document.createElement('div');
+            tooltip.textContent = 'Rang nusxalandi!';
+            tooltip.style.position = 'fixed';
+            tooltip.style.background = '#10b981';
+            tooltip.style.color = 'white';
+            tooltip.style.padding = '0.5rem 1rem';
+            tooltip.style.borderRadius = '40px';
+            tooltip.style.fontSize = '0.9rem';
+            tooltip.style.zIndex = '9999';
+            tooltip.style.top = '20px';
+            tooltip.style.left = '50%';
+            tooltip.style.transform = 'translateX(-50%)';
+            document.body.appendChild(tooltip);
+            
+            setTimeout(() => {
+                tooltip.remove();
+            }, 2000);
+        });
+    });
+
+    // Search functionality (optional)
+    function searchThemes(query) {
+        themeCards.forEach(card => {
+            const title = card.querySelector('h3').textContent.toLowerCase();
+            if (title.includes(query.toLowerCase())) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+
+    // Auto-hide alerts
+    setTimeout(() => {
+        const alerts = document.querySelectorAll('.alert');
+        alerts.forEach(alert => {
+            const bsAlert = new bootstrap.Alert(alert);
+            bsAlert.close();
+        });
+    }, 5000);
+</script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}

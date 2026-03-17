@@ -1,0 +1,845 @@
+{% extends 'app/public_base.html' %}
+{% load static %}
+
+{% block title %}
+    {{ profile.full_name }} | iPage.uz
+{% endblock %}
+
+{% block content %}
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+
+    :root {
+        --primary: {% if theme and theme.primary_color %}{{ theme.primary_color }}{% else %}#6366f1{% endif %};
+        --primary-rgb: 99, 102, 241;
+        --secondary: {% if theme and theme.secondary_color %}{{ theme.secondary_color }}{% else %}#8b5cf6{% endif %};
+        --secondary-rgb: 139, 92, 246;
+        --bg: {% if theme and theme.background_color %}{{ theme.background_color }}{% else %}#0f172a{% endif %};
+        --text: {% if theme and theme.text_color %}{{ theme.text_color }}{% else %}#f1f5f9{% endif %};
+        --font: {% if theme and theme.font_family %}{{ theme.font_family }}{% else %}'Outfit', system-ui, sans-serif{% endif %};
+
+        --glass-1: rgba(255, 255, 255, 0.03);
+        --glass-2: rgba(255, 255, 255, 0.06);
+        --glass-3: rgba(255, 255, 255, 0.12);
+        --border-light: rgba(255, 255, 255, 0.08);
+        --shadow-heavy: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: var(--font);
+        background: linear-gradient(-45deg, var(--primary), var(--secondary), #a78bfa, #c084fc);
+        background-size: 400% 400%;
+        animation: gradientFlow 20s ease infinite;
+        color: var(--text);
+        min-height: 100vh;
+        position: relative;
+        overflow-x: hidden;
+    }
+
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background:
+            radial-gradient(circle at 20% 30%, rgba(255,255,255,0.12) 0%, transparent 35%),
+            radial-gradient(circle at 80% 70%, rgba(255,255,255,0.1) 0%, transparent 40%),
+            radial-gradient(circle at 40% 80%, rgba(255,255,255,0.08) 0%, transparent 30%);
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    @keyframes gradientFlow {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+    }
+
+    .public-page {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 16px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .public-card {
+        position: relative;
+        width: 100%;
+        max-width: 520px;
+        border-radius: 48px;
+        overflow: hidden;
+        background: rgba(15, 23, 42, 0.3);
+        backdrop-filter: blur(16px) saturate(180%);
+        -webkit-backdrop-filter: blur(16px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow:
+            0 30px 70px -20px rgba(0, 0, 0, 0.6),
+            inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+        transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s ease;
+        isolation: isolate;
+    }
+
+    .public-card:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow:
+            0 40px 80px -15px rgba(0, 0, 0, 0.7),
+            inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+    }
+
+    /* Background layer */
+    .bg-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+    }
+
+    .bg-image {
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        opacity: 0.65;
+        transform: scale(1.08);
+        filter: saturate(1.4) contrast(1.2) brightness(0.9);
+        transition: all 1s ease;
+    }
+
+    .public-card:hover .bg-image {
+        transform: scale(1.15);
+        opacity: 0.75;
+    }
+
+    .bg-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(145deg,
+            rgba(15, 23, 42, 0.4) 0%,
+            rgba(15, 23, 42, 0.6) 50%,
+            rgba(15, 23, 42, 0.4) 100%
+        );
+        backdrop-filter: blur(2px);
+    }
+
+    .bg-glow {
+        position: absolute;
+        bottom: -20%;
+        left: -10%;
+        right: -10%;
+        height: 60%;
+        background: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.15), transparent 70%);
+        pointer-events: none;
+    }
+
+    .card-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    /* Cover section */
+    .cover-section {
+        height: 240px;
+        position: relative;
+        overflow: hidden;
+        border-radius: 48px 48px 0 0;
+    }
+
+    .cover-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 1.2s ease;
+    }
+
+    .cover-section:hover .cover-image {
+        transform: scale(1.1);
+    }
+
+    .cover-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 60%;
+        background: linear-gradient(to top, rgba(15, 23, 42, 0.6), transparent);
+        pointer-events: none;
+    }
+
+    /* Avatar */
+    .avatar-wrapper {
+        display: flex;
+        justify-content: center;
+        margin-top: {% if profile.cover_image %}-90px{% else %}0px{% endif %};
+        position: relative;
+        z-index: 10;
+        filter: drop-shadow(0 20px 25px -8px rgba(0, 0, 0, 0.5));
+    }
+
+    .avatar {
+        width: 160px;
+        height: 160px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary), #a855f7);
+        border-radius: 50%;
+        border: 4px solid rgba(255, 255, 255, 0.25);
+        box-shadow:
+            0 20px 40px -10px rgba(0, 0, 0, 0.4),
+            0 0 0 2px rgba(255, 255, 255, 0.1),
+            inset 0 0 30px rgba(255, 255, 255, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        animation: float 8s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-12px) rotate(2deg); }
+    }
+
+    .avatar:hover {
+        transform: scale(1.08) translateY(-5px);
+        border-color: rgba(255, 255, 255, 0.4);
+        box-shadow:
+            0 30px 50px -10px rgba(var(--primary-rgb), 0.6),
+            0 0 0 3px rgba(255, 255, 255, 0.2);
+    }
+
+    .avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .avatar i {
+        font-size: 70px;
+        color: white;
+        opacity: 0.95;
+        text-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+
+    /* Profile info */
+    .profile-info {
+        text-align: center;
+        padding: 24px 28px 20px;
+    }
+
+    .profile-name {
+        font-size: 2.5rem;
+        font-weight: 800;
+        letter-spacing: -1.5px;
+        line-height: 1.2;
+        margin-bottom: 8px;
+        background: linear-gradient(135deg, #ffffff, #e2e8f0, #ffffff);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        display: inline-block;
+        padding: 0 10px;
+    }
+
+    .profile-username {
+        font-size: 1.2rem;
+        opacity: 0.95;
+        margin: 0 0 18px 0;
+        padding: 8px 24px;
+        background: rgba(255, 255, 255, 0.07);
+        border-radius: 60px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(12px);
+        display: inline-block;
+        box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.3);
+        font-weight: 500;
+        letter-spacing: 0.3px;
+    }
+
+    .profile-badge,
+    .location {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 24px;
+        background: rgba(255, 255, 255, 0.06);
+        border-radius: 60px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(12px);
+        margin: 6px 8px;
+        font-size: 1rem;
+        font-weight: 500;
+        box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    .profile-badge:hover,
+    .location:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateY(-3px);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .profile-badge i,
+    .location i {
+        color: var(--primary);
+        font-size: 1.1rem;
+    }
+
+    /* Bio section */
+    .bio-section {
+        margin: 20px 24px 24px;
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 32px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+        backdrop-filter: blur(12px);
+        box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.3);
+    }
+
+    .bio-header {
+        padding: 18px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        cursor: pointer;
+        background: rgba(255, 255, 255, 0.03);
+        transition: all 0.3s ease;
+        font-weight: 600;
+        font-size: 1.1rem;
+        letter-spacing: 0.3px;
+    }
+
+    .bio-header:hover {
+        background: rgba(255, 255, 255, 0.07);
+    }
+
+    .bio-header i:first-child {
+        color: var(--primary);
+        margin-right: 10px;
+    }
+
+    .bio-header i:last-child {
+        transition: transform 0.4s ease;
+    }
+
+    .bio-content {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.7s cubic-bezier(0.33, 1, 0.68, 1), padding 0.4s ease;
+        padding: 0 24px;
+        line-height: 1.8;
+        font-size: 1rem;
+        color: rgba(255, 255, 255, 0.9);
+    }
+
+    .bio-content.open {
+        max-height: 500px;
+        padding: 20px 24px 28px;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* Contact section */
+    .contact-section {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        padding: 0 24px 24px;
+    }
+
+    .contact-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 22px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 50px;
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-weight: 500;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.2);
+    }
+
+    .contact-item:hover {
+        background: rgba(255, 255, 255, 0.12);
+        transform: translateY(-4px) scale(1.02);
+        border-color: rgba(255, 255, 255, 0.25);
+        box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.4);
+    }
+
+    .contact-item i {
+        color: var(--primary);
+        font-size: 1.1rem;
+    }
+
+    /* Links section */
+    .links-section {
+        padding: 0 24px 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .link-item {
+        display: flex;
+        align-items: center;
+        padding: 18px 22px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 28px;
+        text-decoration: none;
+        color: var(--text);
+        position: relative;
+        overflow: hidden;
+        transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.3);
+    }
+
+    .link-item::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 60%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.8s ease;
+    }
+
+    .link-item:hover::before {
+        left: 150%;
+    }
+
+    .link-item:hover {
+        transform: translateY(-6px) scale(1.02);
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.2);
+        box-shadow: 0 20px 35px -10px rgba(var(--primary-rgb), 0.5);
+    }
+
+    .link-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+        border-radius: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        margin-right: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        transition: all 0.5s ease;
+        color: white;
+    }
+
+    .link-item:hover .link-icon {
+        transform: scale(1.12) rotate(8deg);
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .link-content {
+        flex: 1;
+    }
+
+    .link-title {
+        font-weight: 700;
+        font-size: 1.2rem;
+        margin-bottom: 5px;
+        letter-spacing: -0.3px;
+    }
+
+    .link-url {
+        font-size: 0.85rem;
+        opacity: 0.75;
+        word-break: break-all;
+    }
+
+    .empty-links {
+        text-align: center;
+        padding: 40px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 32px;
+        border: 2px dashed rgba(255, 255, 255, 0.12);
+        color: var(--text);
+        backdrop-filter: blur(10px);
+    }
+
+    .empty-links i {
+        font-size: 3rem;
+        color: rgba(255,255,255,0.2);
+        margin-bottom: 16px;
+    }
+
+    /* Theme copy section */
+    .theme-copy-section {
+        text-align: center;
+        padding: 0 24px 28px;
+    }
+
+    .copy-btn {
+        padding: 16px 36px;
+        border-radius: 60px;
+        background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03));
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        color: white;
+        font-weight: 600;
+        font-size: 1rem;
+        letter-spacing: 0.5px;
+        backdrop-filter: blur(12px);
+        cursor: pointer;
+        transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.4);
+    }
+
+    .copy-btn:hover:not(:disabled) {
+        background: linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.08));
+        transform: translateY(-6px) scale(1.02);
+        border-color: rgba(255, 255, 255, 0.3);
+        box-shadow: 0 25px 40px -10px rgba(0, 0, 0, 0.6);
+    }
+
+    .copy-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    .copy-btn i {
+        font-size: 1.2rem;
+    }
+
+    .copy-status {
+        margin-top: 16px;
+        font-size: 0.95rem;
+        min-height: 24px;
+        font-weight: 500;
+        text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+
+    /* Footer */
+    .footer {
+        text-align: center;
+        padding: 22px;
+        font-size: 0.95rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(0, 0, 0, 0.15);
+        backdrop-filter: blur(10px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .footer a {
+        color: #c084fc;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.3s ease;
+        padding: 4px 10px;
+        border-radius: 30px;
+        background: rgba(192, 132, 252, 0.1);
+    }
+
+    .footer a:hover {
+        color: white;
+        background: rgba(192, 132, 252, 0.25);
+        transform: translateY(-2px);
+    }
+
+    .footer i:first-child {
+        color: var(--primary);
+        animation: softPulse 2s infinite;
+    }
+
+    @keyframes softPulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.6; }
+    }
+
+    /* Responsive */
+    @media (max-width: 560px) {
+        .public-card {
+            border-radius: 36px;
+        }
+
+        .cover-section {
+            height: 200px;
+            border-radius: 36px 36px 0 0;
+        }
+
+        .avatar {
+            width: 140px;
+            height: 140px;
+        }
+
+        .avatar-wrapper {
+            margin-top: {% if profile.cover_image %}-70px{% else %}10px{% endif %};
+        }
+
+        .profile-name {
+            font-size: 2.2rem;
+        }
+
+        .profile-username {
+            font-size: 1rem;
+            padding: 6px 18px;
+        }
+
+        .link-item {
+            padding: 16px 18px;
+        }
+
+        .link-icon {
+            width: 52px;
+            height: 52px;
+            font-size: 1.5rem;
+            margin-right: 14px;
+        }
+    }
+</style>
+
+<div class="public-page">
+    <div class="public-card">
+        <!-- Background Image Layer -->
+        {% if theme %}
+            {% if theme.custom_background %}
+            <div class="bg-layer">
+                <div class="bg-image" style="background-image: url('{{ theme.custom_background.url }}');"></div>
+                <div class="bg-overlay"></div>
+                <div class="bg-glow"></div>
+            </div>
+            {% elif theme.background_image and theme.background_image != 'none' %}
+            <div class="bg-layer">
+                <div class="bg-image" style="background-image: url('{% if theme.background_image == 'abstract' %}https://images.unsplash.com/photo-1557683316-973673baf926?w=1200{% elif theme.background_image == 'gradient' %}https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=1200{% elif theme.background_image == 'nature' %}https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200{% elif theme.background_image == 'city' %}https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1200{% elif theme.background_image == 'tech' %}https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200{% endif %}');"></div>
+                <div class="bg-overlay"></div>
+                <div class="bg-glow"></div>
+            </div>
+            {% endif %}
+        {% endif %}
+
+        <div class="card-content">
+            <!-- Cover Image -->
+            {% if profile.cover_image %}
+            <div class="cover-section">
+                <img src="{{ profile.cover_image.url }}" alt="Cover" class="cover-image">
+                <div class="cover-overlay"></div>
+            </div>
+            {% endif %}
+
+            <!-- Avatar -->
+            <div class="avatar-wrapper">
+                <div class="avatar">
+                    {% if profile.avatar %}
+                        <img src="{{ profile.avatar.url }}" alt="{{ profile.full_name }}">
+                    {% else %}
+                        <i class="fas fa-user-astronaut"></i>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Profile Info -->
+            <div class="profile-info">
+                <h1 class="profile-name">{{ profile.full_name }}</h1>
+                <div class="profile-username">@{{ profile.username_slug }}</div>
+
+                {% if profile.profession %}
+                    <div class="profile-badge">
+                        <i class="fas fa-briefcase"></i> {{ profile.profession }}
+                    </div>
+                {% endif %}
+
+                {% if profile.location %}
+                    <div class="location">
+                        <i class="fas fa-map-marker-alt"></i> {{ profile.location }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Bio -->
+            {% if profile.bio %}
+            <div class="bio-section">
+                <div class="bio-header" id="bioToggle">
+                    <div>
+                        <i class="fas fa-quote-right"></i>
+                        <span>Bio</span>
+                    </div>
+                    <i class="fas fa-chevron-down" id="bioIcon"></i>
+                </div>
+                <div class="bio-content" id="bioContent">
+                    {{ profile.bio|linebreaks }}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Contact Info -->
+            {% if profile.show_email and profile.email or profile.show_phone and profile.phone or profile.website %}
+            <div class="contact-section">
+                {% if profile.show_email and profile.email %}
+                    <a href="mailto:{{ profile.email }}" class="contact-item">
+                        <i class="fas fa-envelope"></i> Email
+                    </a>
+                {% endif %}
+                {% if profile.show_phone and profile.phone %}
+                    <a href="tel:{{ profile.phone }}" class="contact-item">
+                        <i class="fas fa-phone-alt"></i> Qo'ng'iroq
+                    </a>
+                {% endif %}
+                {% if profile.website %}
+                    <a href="{{ profile.website }}" target="_blank" class="contact-item">
+                        <i class="fas fa-globe"></i> Website
+                    </a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- Social Links -->
+            <div class="links-section">
+                {% for link in social_links %}
+                    <a href="{% url 'app:track_link_click' link.id %}" target="_blank" class="link-item">
+                        <div class="link-icon">
+                            {% if link.icon %}
+                                <i class="{{ link.icon }}"></i>
+                            {% elif link.platform == 'telegram' %}
+                                <i class="fab fa-telegram"></i>
+                            {% elif link.platform == 'instagram' %}
+                                <i class="fab fa-instagram"></i>
+                            {% elif link.platform == 'github' %}
+                                <i class="fab fa-github"></i>
+                            {% elif link.platform == 'youtube' %}
+                                <i class="fab fa-youtube"></i>
+                            {% elif link.platform == 'twitter' %}
+                                <i class="fab fa-twitter"></i>
+                            {% elif link.platform == 'linkedin' %}
+                                <i class="fab fa-linkedin"></i>
+                            {% else %}
+                                <i class="fas fa-link"></i>
+                            {% endif %}
+                        </div>
+                        <div class="link-content">
+                            <div class="link-title">{{ link.title|default:link.platform|title }}</div>
+                            <div class="link-url">{{ link.url|truncatechars:40 }}</div>
+                        </div>
+                    </a>
+                {% empty %}
+                    <div class="empty-links">
+                        <i class="fas fa-link-slash"></i>
+                        <p>Hozircha hech qanday link mavjud emas</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Theme Copy Button -->
+            <div class="theme-copy-section">
+                <button type="button" class="copy-btn" id="copyThemeBtn" {% if not theme %}disabled{% endif %}>
+                    <i class="{% if theme %}fa-regular fa-copy{% else %}fa-solid fa-ban{% endif %}"></i>
+                    <span>{% if theme %}Theme ranglaridan nusxa olish{% else %}Theme mavjud emas{% endif %}</span>
+                </button>
+                <div class="copy-status" id="copyStatus"></div>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer">
+                <i class="fa-regular fa-eye"></i>
+                <a href="{% url 'app:home' %}">
+                    <i class="fas fa-crown" style="color: #8b5cf6;"></i> iPage.uz
+                </a>
+                orqali yaratilgan
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Bio toggle
+    const toggle = document.getElementById('bioToggle');
+    const content = document.getElementById('bioContent');
+    const icon = document.getElementById('bioIcon');
+
+    if (toggle && content && icon) {
+        toggle.addEventListener('click', () => {
+            content.classList.toggle('open');
+            if (content.classList.contains('open')) {
+                icon.classList.remove('fa-chevron-down');
+                icon.classList.add('fa-chevron-up');
+            } else {
+                icon.classList.remove('fa-chevron-up');
+                icon.classList.add('fa-chevron-down');
+            }
+        });
+    }
+
+    // Theme copy
+    const copyBtn = document.getElementById('copyThemeBtn');
+    const copyStatus = document.getElementById('copyStatus');
+
+    {% if theme %}
+    const themeText = `primary_color={{ theme.primary_color|default:'#6366f1' }}
+secondary_color={{ theme.secondary_color|default:'#8b5cf6' }}
+background_color={{ theme.background_color|default:'#0f172a' }}
+text_color={{ theme.text_color|default:'#ffffff' }}
+font_family={{ theme.font_family|default:'Outfit' }}
+card_style={{ theme.card_style|default:'glass' }}
+background_image={{ theme.background_image|default:'none' }}`;
+
+    copyBtn.addEventListener('click', async function() {
+        try {
+            await navigator.clipboard.writeText(themeText);
+            copyStatus.innerHTML = '✅ Theme ranglari nusxalandi!';
+            copyStatus.style.color = '#4ade80';
+
+            const originalHTML = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i class="fa-solid fa-check"></i><span>Nusxalandi!</span>';
+
+            setTimeout(() => {
+                copyBtn.innerHTML = originalHTML;
+            }, 2000);
+        } catch (err) {
+            copyStatus.innerHTML = '❌ Nusxa olishda xatolik yuz berdi.';
+            copyStatus.style.color = '#f87171';
+        }
+
+        setTimeout(() => {
+            copyStatus.innerHTML = '';
+        }, 3000);
+    });
+    {% else %}
+    if (copyBtn) {
+        copyBtn.addEventListener('click', function() {
+            copyStatus.innerHTML = '⚠️ Bu profil uchun theme mavjud emas.';
+            copyStatus.style.color = '#fbbf24';
+            setTimeout(() => {
+                copyStatus.innerHTML = '';
+            }, 3000);
+        });
+    }
+    {% endif %}
+</script>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+{% endblock %}

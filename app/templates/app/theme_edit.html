@@ -1,0 +1,961 @@
+{% extends 'app/base.html' %}
+{% load static %}
+
+{% block title %}Theme tahrirlash | iPage.uz{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+
+    :root {
+        --primary-color: {{ theme.primary_color|default:'#6366f1' }};
+        --secondary-color: {{ theme.secondary_color|default:'#8b5cf6' }};
+        --background-color: {{ theme.background_color|default:'#0f172a' }};
+        --text-color: {{ theme.text_color|default:'#ffffff' }};
+        --font-family: {{ theme.font_family|default:'Outfit' }};
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: var(--font-family), 'Outfit', sans-serif;
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        min-height: 100vh;
+    }
+
+    .page-header {
+        margin-bottom: 2rem;
+    }
+
+    .page-header h2 {
+        font-size: 2.4rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #fff, #e0e7ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-header p {
+        color: rgba(255,255,255,0.7);
+        font-size: 1.1rem;
+    }
+
+    .theme-card {
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-radius: 40px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.5);
+        padding: 2.5rem;
+        color: white;
+    }
+
+    .theme-info {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 24px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .theme-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 0.5rem 1.5rem;
+        background: rgba(99, 102, 241, 0.2);
+        border-radius: 40px;
+        border: 1px solid rgba(99, 102, 241, 0.3);
+        color: white;
+        font-weight: 500;
+    }
+
+    .theme-badge i {
+        color: #4ade80;
+    }
+
+    .form-section {
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 28px;
+        padding: 1.8rem;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .section-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        color: white;
+    }
+
+    .section-title i {
+        width: 36px;
+        height: 36px;
+        background: rgba(99, 102, 241, 0.2);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary-color);
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.6rem;
+        font-weight: 500;
+        color: #e2e8f0;
+        font-size: 0.95rem;
+        letter-spacing: 0.3px;
+    }
+
+    .form-label i {
+        color: var(--primary-color);
+        margin-right: 0.5rem;
+        width: 20px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 1rem 1.2rem;
+        background: rgba(0, 0, 0, 0.3);
+        border: 2px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        color: white;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary-color);
+        background: rgba(0, 0, 0, 0.4);
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.3);
+        font-style: italic;
+    }
+
+    select.form-control {
+        cursor: pointer;
+    }
+
+    select.form-control option {
+        background: #1e293b;
+        color: white;
+    }
+
+    /* Color inputs */
+    .color-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+
+    .color-item {
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 20px;
+        padding: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .color-preview {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 0.5rem;
+    }
+
+    input[type="color"] {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        cursor: pointer;
+        background: transparent;
+    }
+
+    .color-hex {
+        font-family: 'Space Grotesk', monospace;
+        color: rgba(255,255,255,0.7);
+        font-size: 0.9rem;
+        background: rgba(0,0,0,0.2);
+        padding: 0.3rem 1rem;
+        border-radius: 40px;
+    }
+
+    /* Background image section */
+    .bg-section {
+        margin-top: 2rem;
+    }
+
+    .bg-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin: 1.5rem 0;
+    }
+
+    .bg-option {
+        aspect-ratio: 16/9;
+        border-radius: 16px;
+        overflow: hidden;
+        cursor: pointer;
+        border: 3px solid transparent;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .bg-option:hover {
+        transform: scale(1.05);
+    }
+
+    .bg-option.selected {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3);
+    }
+
+    .bg-option img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .bg-option .overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 0.5rem;
+        background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+        color: white;
+        font-size: 0.8rem;
+        text-align: center;
+    }
+
+    .upload-area {
+        background: rgba(255, 255, 255, 0.03);
+        border: 2px dashed rgba(255, 255, 255, 0.15);
+        border-radius: 24px;
+        padding: 2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        margin-top: 1rem;
+    }
+
+    .upload-area:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: var(--primary-color);
+    }
+
+    .upload-area i {
+        font-size: 3rem;
+        color: rgba(255,255,255,0.3);
+        margin-bottom: 1rem;
+    }
+
+    .upload-area p {
+        color: rgba(255,255,255,0.7);
+        margin-bottom: 0.3rem;
+    }
+
+    .upload-area small {
+        color: rgba(255,255,255,0.4);
+    }
+
+    .upload-area input[type="file"] {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: pointer;
+    }
+
+    .current-bg {
+        margin-top: 1rem;
+        padding: 1rem;
+        background: rgba(255,255,255,0.05);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .current-bg img {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        object-fit: cover;
+    }
+
+    .current-bg-info {
+        flex: 1;
+    }
+
+    .current-bg-info p {
+        margin-bottom: 0.3rem;
+        font-weight: 500;
+    }
+
+    .current-bg-info small {
+        color: rgba(255,255,255,0.5);
+    }
+
+    /* Live preview */
+    .preview-box {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 28px;
+        padding: 2rem;
+        position: sticky;
+        top: 100px;
+    }
+
+    .preview-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .preview-header h4 {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: white;
+    }
+
+    .preview-badge {
+        background: rgba(255,255,255,0.1);
+        padding: 0.3rem 1rem;
+        border-radius: 40px;
+        font-size: 0.8rem;
+        color: rgba(255,255,255,0.7);
+    }
+
+    .preview-card {
+        background: {% if theme.background_image and theme.background_image != 'none' %}linear-gradient(135deg, var(--primary-color)80, var(--secondary-color)80), url('{% if theme.custom_background %}{{ theme.custom_background.url }}{% else %}{% if theme.background_image == 'abstract' %}https://images.unsplash.com/photo-1557683316-973673baf926?w=800&auto=format{% elif theme.background_image == 'gradient' %}https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=800&auto=format{% elif theme.background_image == 'nature' %}https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&auto=format{% elif theme.background_image == 'city' %}https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=800&auto=format{% elif theme.background_image == 'tech' %}https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&auto=format{% endif %}{% endif %}'){% else %}linear-gradient(135deg, var(--primary-color), var(--secondary-color)){% endif %};
+        background-size: cover;
+        background-position: center;
+        border-radius: 24px;
+        padding: 2rem 1.5rem;
+        color: var(--text-color);
+        box-shadow: 0 20px 40px -15px rgba(0,0,0,0.3);
+    }
+
+    .preview-avatar {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 1rem;
+        background: rgba(255,255,255,0.15);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 3px solid rgba(255,255,255,0.3);
+        font-size: 2rem;
+    }
+
+    .preview-name {
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .preview-name h5 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 0.3rem;
+    }
+
+    .preview-name p {
+        opacity: 0.8;
+        font-size: 0.9rem;
+    }
+
+    .preview-link {
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 16px;
+        padding: 0.8rem 1.2rem;
+        margin-bottom: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        backdrop-filter: blur(5px);
+    }
+
+    .preview-link i:first-child {
+        font-size: 1.2rem;
+    }
+
+    .preview-link span {
+        flex: 1;
+        font-size: 0.9rem;
+    }
+
+    /* Action buttons */
+    .action-buttons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-action {
+        padding: 1rem 2.2rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .btn-cancel {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(8px);
+    }
+
+    .btn-cancel:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: translateX(-5px);
+    }
+
+    .btn-save {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-save:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px -5px rgba(99, 102, 241, 0.6);
+    }
+
+    .btn-delete {
+        background: rgba(239, 68, 68, 0.2);
+        color: #fecaca;
+        border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-delete:hover {
+        background: rgba(239, 68, 68, 0.3);
+        color: white;
+        transform: translateY(-3px);
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        .preview-box {
+            position: relative;
+            top: 0;
+            margin-top: 2rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .theme-card {
+            padding: 1.5rem;
+        }
+
+        .color-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .bg-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn-action {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="container">
+    <div class="page-header">
+        <h2><i class="fas fa-palette me-3" style="color: var(--primary-color);"></i>Theme tahrirlash</h2>
+        <p>"{{ theme.theme_name }}" - theme sozlamalarini o'zgartiring</p>
+    </div>
+
+    <div class="row">
+        <!-- Form column -->
+        <div class="col-lg-7">
+            <div class="theme-card">
+                <div class="theme-info d-flex justify-content-between align-items-center flex-wrap gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="theme-badge">
+                            <i class="fas fa-check-circle"></i>
+                            <span>{% if theme.is_active %}Active theme{% else %}Saqlangan theme{% endif %}</span>
+                        </div>
+                        <span class="text-muted">Yaratilgan: {{ theme.created_at|date:"d.m.Y" }}</span>
+                    </div>
+                    <a href="{% url 'app:theme_setting' %}" class="btn-action btn-cancel" style="padding: 0.6rem 1.5rem;">
+                        <i class="fas fa-arrow-left"></i> Orqaga
+                    </a>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" id="themeForm">
+                    {% csrf_token %}
+
+                    <!-- Theme nomi -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <i class="fas fa-tag"></i>
+                            <span>Theme nomi</span>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-heading"></i>Nomi
+                            </label>
+                            {{ form.theme_name }}
+                        </div>
+                    </div>
+
+                    <!-- Ranglar -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <i class="fas fa-palette"></i>
+                            <span>Ranglar</span>
+                        </div>
+
+                        <div class="color-grid">
+                            <div class="color-item">
+                                <label class="form-label mb-2">Asosiy rang</label>
+                                <div class="color-preview">
+                                    {{ form.primary_color }}
+                                    <span class="color-hex" id="primaryHex">{{ form.primary_color.value|default:"#6366f1" }}</span>
+                                </div>
+                            </div>
+
+                            <div class="color-item">
+                                <label class="form-label mb-2">Ikkinchi rang</label>
+                                <div class="color-preview">
+                                    {{ form.secondary_color }}
+                                    <span class="color-hex" id="secondaryHex">{{ form.secondary_color.value|default:"#8b5cf6" }}</span>
+                                </div>
+                            </div>
+
+                            <div class="color-item">
+                                <label class="form-label mb-2">Orqa fon rangi</label>
+                                <div class="color-preview">
+                                    {{ form.background_color }}
+                                    <span class="color-hex" id="backgroundHex">{{ form.background_color.value|default:"#0f172a" }}</span>
+                                </div>
+                            </div>
+
+                            <div class="color-item">
+                                <label class="form-label mb-2">Matn rangi</label>
+                                <div class="color-preview">
+                                    {{ form.text_color }}
+                                    <span class="color-hex" id="textHex">{{ form.text_color.value|default:"#ffffff" }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Uslublar -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <i class="fas fa-layer-group"></i>
+                            <span>Uslublar</span>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-square"></i>Karta uslubi
+                                    </label>
+                                    {{ form.card_style }}
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-font"></i>Font family
+                                    </label>
+                                    {{ form.font_family }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Background image -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <i class="fas fa-image"></i>
+                            <span>Orqa fon rasmi</span>
+                        </div>
+
+                        {% if theme.custom_background %}
+                        <div class="current-bg">
+                            <img src="{{ theme.custom_background.url }}" alt="Current background">
+                            <div class="current-bg-info">
+                                <p>Joriy rasm</p>
+                                <small>{{ theme.custom_background.name|slice:"15:" }}</small>
+                            </div>
+                            <button type="button" class="btn-action btn-delete" style="padding: 0.5rem 1rem;" onclick="removeCustomBg()">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        {% endif %}
+
+                        <div class="bg-grid">
+                            <div class="bg-option {% if theme.background_image == 'none' %}selected{% endif %}" data-bg="none">
+                                <div style="width:100%; height:100%; background: #1e293b; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas fa-ban" style="color: #94a3b8;"></i>
+                                </div>
+                                <div class="overlay">Rasm yo'q</div>
+                            </div>
+                            <div class="bg-option {% if theme.background_image == 'abstract' %}selected{% endif %}" data-bg="abstract">
+                                <img src="https://images.unsplash.com/photo-1557683316-973673baf926?w=300&h=170&fit=crop" alt="Abstract">
+                                <div class="overlay">Abstract</div>
+                            </div>
+                            <div class="bg-option {% if theme.background_image == 'gradient' %}selected{% endif %}" data-bg="gradient">
+                                <img src="https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=300&h=170&fit=crop" alt="Gradient">
+                                <div class="overlay">Gradient</div>
+                            </div>
+                            <div class="bg-option {% if theme.background_image == 'nature' %}selected{% endif %}" data-bg="nature">
+                                <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=300&h=170&fit=crop" alt="Nature">
+                                <div class="overlay">Nature</div>
+                            </div>
+                            <div class="bg-option {% if theme.background_image == 'city' %}selected{% endif %}" data-bg="city">
+                                <img src="https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=300&h=170&fit=crop" alt="City">
+                                <div class="overlay">City</div>
+                            </div>
+                            <div class="bg-option {% if theme.background_image == 'tech' %}selected{% endif %}" data-bg="tech">
+                                <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=300&h=170&fit=crop" alt="Tech">
+                                <div class="overlay">Tech</div>
+                            </div>
+                        </div>
+
+                        <div class="upload-area" id="uploadBgArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Yangi rasm yuklash</p>
+                            <small>PNG, JPG, GIF (max 5MB)</small>
+                            {{ form.custom_background }}
+                            <div class="file-name" id="bgFileName" style="display: none; margin-top: 1rem;">
+                                <i class="fas fa-check-circle" style="color: #4ade80;"></i>
+                                <span></span>
+                            </div>
+                        </div>
+
+                        {{ form.background_image }}
+                    </div>
+
+                    <!-- Status -->
+                    <div class="form-section">
+                        <div class="section-title">
+                            <i class="fas fa-toggle-on"></i>
+                            <span>Holat</span>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 1rem; padding: 0.5rem 0;">
+                            <div style="display: flex; align-items: center; gap: 0.8rem;">
+                                <input type="checkbox" name="is_active" id="id_is_active" {% if theme.is_active %}checked{% endif %} style="width: 20px; height: 20px;">
+                                <label for="id_is_active" style="font-weight: 500; cursor: pointer;">Theme ni aktiv qilish</label>
+                            </div>
+                            <span class="text-muted small">(Agar aktiv qilinsa, boshqa themalar aktivligi o'chadi)</span>
+                        </div>
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div class="action-buttons">
+                        <button type="button" class="btn-action btn-delete" onclick="deleteTheme()">
+                            <i class="fas fa-trash"></i>
+                            <span>O'chirish</span>
+                        </button>
+                        <a href="{% url 'app:theme_setting' %}" class="btn-action btn-cancel">
+                            <i class="fas fa-times"></i>
+                            <span>Bekor qilish</span>
+                        </a>
+                        <button type="submit" class="btn-action btn-save">
+                            <i class="fas fa-save"></i>
+                            <span>Saqlash</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Live preview column -->
+        <div class="col-lg-5">
+            <div class="preview-box">
+                <div class="preview-header">
+                    <h4><i class="fas fa-eye me-2"></i>Live Preview</h4>
+                    <span class="preview-badge">Real time</span>
+                </div>
+
+                <div class="preview-card" id="livePreview">
+                    <div class="preview-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="preview-name">
+                        <h5>{{ user.get_full_name|default:user.username }}</h5>
+                        <p>@{{ user.username }}</p>
+                    </div>
+                    <div class="preview-link">
+                        <i class="fab fa-telegram"></i>
+                        <span>Telegram</span>
+                        <i class="fas fa-arrow-right" style="opacity: 0.5;"></i>
+                    </div>
+                    <div class="preview-link">
+                        <i class="fab fa-instagram"></i>
+                        <span>Instagram</span>
+                        <i class="fas fa-arrow-right" style="opacity: 0.5;"></i>
+                    </div>
+                    <div class="preview-link">
+                        <i class="fab fa-github"></i>
+                        <span>GitHub</span>
+                        <i class="fas fa-arrow-right" style="opacity: 0.5;"></i>
+                    </div>
+                </div>
+
+                <div class="text-center text-muted small mt-3">
+                    O'zgarishlar real vaqtda preview'da ko'rinadi
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete confirmation modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: #1e293b; border: 1px solid rgba(255,255,255,0.1); border-radius: 24px;">
+            <div class="modal-header border-0">
+                <h5 class="modal-title text-white">Theme o'chirish</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-white">
+                <p>"{{ theme.theme_name }}" nomli theme o'chiriladi. Bu amalni ortga qaytarib bo'lmaydi.</p>
+                {% if theme.is_active %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Bu theme aktiv! O'chirishdan oldin boshqa themani aktiv qiling.
+                </div>
+                {% endif %}
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+                <form method="post" action="{% url 'app:theme_delete' theme.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger" {% if theme.is_active %}disabled{% endif %}>
+                        <i class="fas fa-trash me-2"></i>O'chirish
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // DOM elements
+    const primaryInput = document.getElementById('id_primary_color');
+    const secondaryInput = document.getElementById('id_secondary_color');
+    const backgroundInput = document.getElementById('id_background_color');
+    const textInput = document.getElementById('id_text_color');
+    const cardStyleInput = document.getElementById('id_card_style');
+    const fontFamilyInput = document.getElementById('id_font_family');
+    const themeNameInput = document.getElementById('id_theme_name');
+    const backgroundImageInput = document.getElementById('id_background_image');
+    const customBgInput = document.getElementById('id_custom_background');
+    
+    const previewCard = document.getElementById('livePreview');
+    const primaryHex = document.getElementById('primaryHex');
+    const secondaryHex = document.getElementById('secondaryHex');
+    const backgroundHex = document.getElementById('backgroundHex');
+    const textHex = document.getElementById('textHex');
+
+    // Background options
+    const bgOptions = document.querySelectorAll('.bg-option');
+    let selectedBg = '{{ theme.background_image|default:"none" }}';
+
+    // Update preview function
+    function updatePreview() {
+        const primary = primaryInput.value;
+        const secondary = secondaryInput.value;
+        const background = backgroundInput.value;
+        const text = textInput.value;
+        const cardStyle = cardStyleInput.value;
+        const fontFamily = fontFamilyInput.value;
+
+        // Update hex displays
+        if (primaryHex) primaryHex.textContent = primary;
+        if (secondaryHex) secondaryHex.textContent = secondary;
+        if (backgroundHex) backgroundHex.textContent = background;
+        if (textHex) textHex.textContent = text;
+
+        // Update preview card style
+        if (selectedBg && selectedBg !== 'none') {
+            const bgImages = {
+                'abstract': 'https://images.unsplash.com/photo-1557683316-973673baf926?w=800&auto=format',
+                'gradient': 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=800&auto=format',
+                'nature': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=800&auto=format',
+                'city': 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=800&auto=format',
+                'tech': 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&auto=format'
+            };
+            
+            previewCard.style.background = `linear-gradient(135deg, ${primary}80, ${secondary}80), url('${bgImages[selectedBg]}')`;
+            previewCard.style.backgroundSize = 'cover';
+        } else {
+            if (cardStyle === 'gradient') {
+                previewCard.style.background = `linear-gradient(135deg, ${primary}, ${secondary})`;
+            } else if (cardStyle === 'dark') {
+                previewCard.style.background = background;
+            } else {
+                previewCard.style.background = `linear-gradient(135deg, ${primary}80, ${secondary}80)`;
+                previewCard.style.backdropFilter = 'blur(12px)';
+            }
+        }
+
+        previewCard.style.color = text;
+        previewCard.style.fontFamily = fontFamily + ', sans-serif';
+    }
+
+    // Background selection
+    bgOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            bgOptions.forEach(opt => opt.classList.remove('selected'));
+            this.classList.add('selected');
+            selectedBg = this.dataset.bg;
+            backgroundImageInput.value = selectedBg;
+            updatePreview();
+        });
+    });
+
+    // Custom background upload
+    const uploadArea = document.getElementById('uploadBgArea');
+    const bgFileName = document.getElementById('bgFileName');
+
+    uploadArea.addEventListener('click', function() {
+        customBgInput.click();
+    });
+
+    customBgInput.addEventListener('change', function(e) {
+        if (e.target.files && e.target.files[0]) {
+            const file = e.target.files[0];
+            bgFileName.style.display = 'flex';
+            bgFileName.querySelector('span').textContent = file.name;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewCard.style.background = `linear-gradient(135deg, ${primaryInput.value}80, ${secondaryInput.value}80), url('${e.target.result}')`;
+                previewCard.style.backgroundSize = 'cover';
+                selectedBg = 'custom';
+                
+                // Deselect other options
+                bgOptions.forEach(opt => opt.classList.remove('selected'));
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Remove custom background
+    window.removeCustomBg = function() {
+        customBgInput.value = '';
+        bgFileName.style.display = 'none';
+        selectedBg = 'none';
+        backgroundImageInput.value = 'none';
+        
+        bgOptions.forEach(opt => {
+            if (opt.dataset.bg === 'none') {
+                opt.classList.add('selected');
+            } else {
+                opt.classList.remove('selected');
+            }
+        });
+        
+        updatePreview();
+    };
+
+    // Delete theme
+    window.deleteTheme = function() {
+        {% if theme.is_active %}
+            alert("Aktiv theme ni o'chirib bo'lmaydi. Avval boshqa themani aktiv qiling.");
+        {% else %}
+            const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            modal.show();
+        {% endif %}
+    };
+
+    // Add event listeners
+    [primaryInput, secondaryInput, backgroundInput, textInput, cardStyleInput, fontFamilyInput].forEach(input => {
+        if (input) {
+            input.addEventListener('input', updatePreview);
+            input.addEventListener('change', updatePreview);
+        }
+    });
+
+    // Initial preview update
+    updatePreview();
+
+    // Drag and drop for custom background
+    uploadArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        this.style.background = 'rgba(255,255,255,0.08)';
+    });
+
+    uploadArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        this.style.background = '';
+    });
+
+    uploadArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.style.background = '';
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0 && files[0].type.startsWith('image/')) {
+            customBgInput.files = files;
+            
+            // Trigger change event
+            const event = new Event('change', { bubbles: true });
+            customBgInput.dispatchEvent(event);
+        }
+    });
+
+    // Form validation
+    document.getElementById('themeForm').addEventListener('submit', function(e) {
+        if (!themeNameInput.value.trim()) {
+            e.preventDefault();
+            alert('Iltimos, theme nomini kiriting!');
+        }
+    });
+</script>
+
+<!-- Bootstrap JS for modal -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+{% endblock %}

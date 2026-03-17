@@ -1,0 +1,769 @@
+{% extends 'app/base.html' %}
+{% load static %}
+
+{% block title %}Link qo‘shish | iPage.uz{% endblock %}
+
+{% block content %}
+<style>
+    .page-header {
+        text-align: center;
+        margin-bottom: 2.5rem;
+    }
+
+    .page-header h2 {
+        font-size: 2.2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #fff, #e0e7ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-header p {
+        color: rgba(255,255,255,0.7);
+        font-size: 1.1rem;
+    }
+
+    .form-card {
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 32px;
+        padding: 2rem;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    .form-title {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-bottom: 2rem;
+    }
+
+    .form-title i {
+        font-size: 2rem;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .form-title h3 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        margin: 0;
+        background: linear-gradient(135deg, #fff, #e0e7ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* Platform selection */
+    .platform-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .platform-option {
+        background: rgba(255, 255, 255, 0.05);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 1rem 0.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .platform-option:hover {
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateY(-5px);
+    }
+
+    .platform-option.selected {
+        border-color: var(--primary);
+        background: rgba(99, 102, 241, 0.15);
+        box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.3);
+    }
+
+    .platform-option i {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        display: block;
+    }
+
+    .platform-option span {
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    /* Telegram */
+    .platform-option[data-platform="telegram"] i { color: #0088cc; }
+    .platform-option[data-platform="telegram"].selected { border-color: #0088cc; }
+
+    /* Instagram */
+    .platform-option[data-platform="instagram"] i { color: #e4405f; }
+    .platform-option[data-platform="instagram"].selected { border-color: #e4405f; }
+
+    /* GitHub */
+    .platform-option[data-platform="github"] i { color: #333; }
+    .platform-option[data-platform="github"].selected { border-color: #333; }
+
+    /* YouTube */
+    .platform-option[data-platform="youtube"] i { color: #ff0000; }
+    .platform-option[data-platform="youtube"].selected { border-color: #ff0000; }
+
+    /* Twitter */
+    .platform-option[data-platform="twitter"] i { color: #1da1f2; }
+    .platform-option[data-platform="twitter"].selected { border-color: #1da1f2; }
+
+    /* LinkedIn */
+    .platform-option[data-platform="linkedin"] i { color: #0077b5; }
+    .platform-option[data-platform="linkedin"].selected { border-color: #0077b5; }
+
+    /* Facebook */
+    .platform-option[data-platform="facebook"] i { color: #1877f2; }
+    .platform-option[data-platform="facebook"].selected { border-color: #1877f2; }
+
+    /* Website */
+    .platform-option[data-platform="website"] i { color: #10b981; }
+    .platform-option[data-platform="website"].selected { border-color: #10b981; }
+
+    /* Form fields */
+    .form-group {
+        margin-bottom: 1.8rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.6rem;
+        font-weight: 500;
+        color: #e2e8f0;
+        font-size: 0.95rem;
+        letter-spacing: 0.3px;
+    }
+
+    .form-label i {
+        color: var(--primary);
+        margin-right: 0.5rem;
+        width: 20px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 1rem 1.2rem;
+        background: rgba(0, 0, 0, 0.3);
+        border: 2px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        color: white;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: rgba(0, 0, 0, 0.4);
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.3);
+        font-style: italic;
+    }
+
+    select.form-control {
+        cursor: pointer;
+    }
+
+    select.form-control option {
+        background: #1e293b;
+        color: white;
+        padding: 1rem;
+    }
+
+    /* Icon preview */
+    .icon-preview {
+        margin-top: 0.8rem;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        border: 1px dashed rgba(255, 255, 255, 0.2);
+    }
+
+    .icon-preview i {
+        font-size: 2rem;
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,0.1);
+        border-radius: 12px;
+    }
+
+    .icon-preview span {
+        color: rgba(255,255,255,0.7);
+        font-family: monospace;
+        font-size: 0.9rem;
+    }
+
+    /* Image upload */
+    .image-upload-area {
+        background: rgba(255, 255, 255, 0.03);
+        border: 2px dashed rgba(255, 255, 255, 0.15);
+        border-radius: 20px;
+        padding: 2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-bottom: 1rem;
+    }
+
+    .image-upload-area:hover {
+        background: rgba(255, 255, 255, 0.05);
+        border-color: var(--primary);
+    }
+
+    .image-upload-area i {
+        font-size: 3rem;
+        color: rgba(255,255,255,0.3);
+        margin-bottom: 1rem;
+    }
+
+    .image-upload-area p {
+        color: rgba(255,255,255,0.7);
+        margin-bottom: 0.5rem;
+    }
+
+    .image-upload-area small {
+        color: rgba(255,255,255,0.4);
+    }
+
+    .image-preview {
+        margin-top: 1rem;
+        display: none;
+        position: relative;
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .image-preview img {
+        width: 100%;
+        max-height: 150px;
+        object-fit: cover;
+        border-radius: 16px;
+    }
+
+    .image-preview .remove-image {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(239, 68, 68, 0.8);
+        border: none;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .image-preview .remove-image:hover {
+        background: rgb(239, 68, 68);
+        transform: scale(1.1);
+    }
+
+    /* Order input with stepper */
+    .order-input {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .order-input button {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.1);
+        border: 1px solid rgba(255,255,255,0.15);
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .order-input button:hover {
+        background: rgba(255,255,255,0.2);
+    }
+
+    .order-input input {
+        text-align: center;
+        -moz-appearance: textfield;
+    }
+
+    .order-input input::-webkit-outer-spin-button,
+    .order-input input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    /* Toggle switch */
+    .toggle-switch {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 0.5rem 0;
+    }
+
+    .toggle-switch input[type="checkbox"] {
+        width: 52px;
+        height: 28px;
+        border-radius: 40px;
+        background: rgba(255,255,255,0.2);
+        border: 2px solid rgba(255,255,255,0.1);
+        appearance: none;
+        cursor: pointer;
+        position: relative;
+        transition: all 0.3s ease;
+    }
+
+    .toggle-switch input[type="checkbox"]:checked {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+    }
+
+    .toggle-switch input[type="checkbox"]::before {
+        content: '';
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        background: white;
+        border-radius: 50%;
+        top: 0;
+        left: 0;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .toggle-switch input[type="checkbox"]:checked::before {
+        left: 24px;
+    }
+
+    .toggle-switch label {
+        font-weight: 500;
+        color: white;
+        cursor: pointer;
+    }
+
+    /* Action buttons */
+    .action-buttons {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .btn-action {
+        padding: 1rem 2rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.8rem;
+        text-decoration: none;
+    }
+
+    .btn-back {
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(8px);
+    }
+
+    .btn-back:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: translateX(-5px);
+        color: white;
+    }
+
+    .btn-save {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-save:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px -5px rgba(99, 102, 241, 0.6);
+    }
+
+    .btn-save i {
+        transition: transform 0.3s ease;
+    }
+
+    .btn-save:hover i {
+        transform: rotate(360deg);
+    }
+
+    /* Icon suggestions */
+    .icon-suggestions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+
+    .icon-suggestion {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: white;
+    }
+
+    .icon-suggestion:hover {
+        background: rgba(255,255,255,0.15);
+        transform: scale(1.1);
+        border-color: var(--primary);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .platform-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .form-card {
+            padding: 1.5rem;
+        }
+
+        .form-title h3 {
+            font-size: 1.5rem;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn-action {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<div class="container">
+    <div class="page-header">
+        <h2><i class="fas fa-link me-2" style="color: var(--primary);"></i>Yangi link qo'shish</h2>
+        <p>Profilingizga ijtimoiy tarmoq yoki veb-sayt linklarini qo'shing</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            <div class="form-card">
+                <div class="form-title">
+                    <i class="fas fa-plus-circle"></i>
+                    <h3>Link ma'lumotlari</h3>
+                </div>
+
+                <form method="post" enctype="multipart/form-data" id="linkForm">
+                    {% csrf_token %}
+
+                    <!-- Platform selection - Visual -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-th-large"></i>Platforma tanlang
+                        </label>
+                        <div class="platform-grid" id="platformGrid">
+                            <div class="platform-option {% if form.platform.value == 'telegram' %}selected{% endif %}" data-platform="telegram" data-icon="fab fa-telegram">
+                                <i class="fab fa-telegram"></i>
+                                <span>Telegram</span>
+                            </div>
+                            <div class="platform-option {% if form.platform.value == 'instagram' %}selected{% endif %}" data-platform="instagram" data-icon="fab fa-instagram">
+                                <i class="fab fa-instagram"></i>
+                                <span>Instagram</span>
+                            </div>
+                            <div class="platform-option {% if form.platform.value == 'github' %}selected{% endif %}" data-platform="github" data-icon="fab fa-github">
+                                <i class="fab fa-github"></i>
+                                <span>GitHub</span>
+                            </div>
+                            <div class="platform-option {% if form.platform.value == 'youtube' %}selected{% endif %}" data-platform="youtube" data-icon="fab fa-youtube">
+                                <i class="fab fa-youtube"></i>
+                                <span>YouTube</span>
+                            </div>
+                            <div class="platform-option {% if form.platform.value == 'twitter' %}selected{% endif %}" data-platform="twitter" data-icon="fab fa-twitter">
+                                <i class="fab fa-twitter"></i>
+                                <span>Twitter</span>
+                            </div>
+                            <div class="platform-option {% if form.platform.value == 'linkedin' %}selected{% endif %}" data-platform="linkedin" data-icon="fab fa-linkedin">
+                                <i class="fab fa-linkedin"></i>
+                                <span>LinkedIn</span>
+                            </div>
+                            <div class="platform-option {% if form.platform.value == 'facebook' %}selected{% endif %}" data-platform="facebook" data-icon="fab fa-facebook">
+                                <i class="fab fa-facebook"></i>
+                                <span>Facebook</span>
+                            </div>
+                            <div class="platform-option {% if form.platform.value == 'website' %}selected{% endif %}" data-platform="website" data-icon="fas fa-globe">
+                                <i class="fas fa-globe"></i>
+                                <span>Website</span>
+                            </div>
+                        </div>
+                        {{ form.platform }}
+                    </div>
+
+                    <!-- Link title -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-tag"></i>Link nomi
+                        </label>
+                        {{ form.title }}
+                        <small class="text-muted mt-1 d-block">
+                            <i class="fas fa-info-circle me-1"></i>Masalan: "Mening kanalim", "Portfolio"
+                        </small>
+                    </div>
+
+                    <!-- URL -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-link"></i>URL
+                        </label>
+                        {{ form.url }}
+                        <small class="text-muted mt-1 d-block">
+                            <i class="fas fa-info-circle me-1"></i>To'liq linkni kiriting (https://...)
+                        </small>
+                    </div>
+
+                    <!-- Icon (FontAwesome) with suggestions -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-icons"></i>Icon (FontAwesome)
+                        </label>
+                        <div class="icon-suggestions">
+                            <span class="icon-suggestion" data-icon="fab fa-telegram"><i class="fab fa-telegram"></i></span>
+                            <span class="icon-suggestion" data-icon="fab fa-instagram"><i class="fab fa-instagram"></i></span>
+                            <span class="icon-suggestion" data-icon="fab fa-github"><i class="fab fa-github"></i></span>
+                            <span class="icon-suggestion" data-icon="fab fa-youtube"><i class="fab fa-youtube"></i></span>
+                            <span class="icon-suggestion" data-icon="fab fa-twitter"><i class="fab fa-twitter"></i></span>
+                            <span class="icon-suggestion" data-icon="fab fa-linkedin"><i class="fab fa-linkedin"></i></span>
+                            <span class="icon-suggestion" data-icon="fab fa-facebook"><i class="fab fa-facebook"></i></span>
+                            <span class="icon-suggestion" data-icon="fas fa-globe"><i class="fas fa-globe"></i></span>
+                        </div>
+                        {{ form.icon }}
+                        <div class="icon-preview" id="iconPreview">
+                            <i class="fas fa-icons"></i>
+                            <span>Tanlangan icon shu yerda ko'rinadi</span>
+                        </div>
+                        <small class="text-muted mt-1 d-block">
+                            <i class="fas fa-info-circle me-1"></i>FontAwesome class nomi (masalan: fab fa-telegram)
+                        </small>
+                    </div>
+
+                    <!-- Image upload -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-image"></i>Rasm yuklash (ixtiyoriy)
+                        </label>
+                        <div class="image-upload-area" id="imageUploadArea">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Rasm yuklash uchun bosing</p>
+                            <small>PNG, JPG, GIF (max 2MB)</small>
+                            <input type="file" name="image" id="imageInput" accept="image/*" style="display: none;">
+                        </div>
+                        <div class="image-preview" id="imagePreview">
+                            <img src="" alt="Preview">
+                            <button type="button" class="remove-image" id="removeImage">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Order with stepper -->
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-sort-amount-down"></i>Tartib raqami
+                        </label>
+                        <div class="order-input">
+                            <button type="button" id="decreaseOrder"><i class="fas fa-minus"></i></button>
+                            {{ form.order }}
+                            <button type="button" id="increaseOrder"><i class="fas fa-plus"></i></button>
+                        </div>
+                        <small class="text-muted mt-1 d-block">
+                            <i class="fas fa-info-circle me-1"></i>Kichik raqam oldin ko'rinadi
+                        </small>
+                    </div>
+
+                    <!-- Active toggle -->
+                    <div class="form-group">
+                        <div class="toggle-switch">
+                            {{ form.is_active }}
+                            <label for="{{ form.is_active.id_for_label }}">Link aktiv holatda</label>
+                        </div>
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div class="action-buttons">
+                        <a href="{% url 'app:dashboard' %}" class="btn-action btn-back">
+                            <i class="fas fa-arrow-left"></i>
+                            <span>Orqaga</span>
+                        </a>
+                        <button type="submit" class="btn-action btn-save">
+                            <i class="fas fa-save"></i>
+                            <span>Linkni saqlash</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Platform selection
+        const platformSelect = document.getElementById('id_platform');
+        const platformOptions = document.querySelectorAll('.platform-option');
+        const iconInput = document.getElementById('id_icon');
+        const iconPreview = document.getElementById('iconPreview');
+
+        platformOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove selected class from all
+                platformOptions.forEach(opt => opt.classList.remove('selected'));
+                // Add selected class to clicked
+                this.classList.add('selected');
+
+                const platform = this.dataset.platform;
+                platformSelect.value = platform;
+
+                // Auto-fill icon based on platform
+                const icon = this.dataset.icon;
+                if (icon) {
+                    iconInput.value = icon;
+                    updateIconPreview(icon);
+                }
+            });
+        });
+
+        // Icon suggestions
+        const iconSuggestions = document.querySelectorAll('.icon-suggestion');
+        iconSuggestions.forEach(suggestion => {
+            suggestion.addEventListener('click', function() {
+                const icon = this.dataset.icon;
+                iconInput.value = icon;
+                updateIconPreview(icon);
+            });
+        });
+
+        function updateIconPreview(iconClass) {
+            const iconElement = iconPreview.querySelector('i');
+            iconElement.className = iconClass;
+            iconPreview.querySelector('span').textContent = iconClass;
+        }
+
+        // Update preview when icon input changes
+        iconInput.addEventListener('input', function() {
+            updateIconPreview(this.value || 'fas fa-icons');
+        });
+
+        // Order stepper
+        const orderInput = document.getElementById('id_order');
+        const decreaseBtn = document.getElementById('decreaseOrder');
+        const increaseBtn = document.getElementById('increaseOrder');
+
+        decreaseBtn.addEventListener('click', function() {
+            let value = parseInt(orderInput.value) || 0;
+            if (value > 0) {
+                orderInput.value = value - 1;
+            }
+        });
+
+        increaseBtn.addEventListener('click', function() {
+            let value = parseInt(orderInput.value) || 0;
+            orderInput.value = value + 1;
+        });
+
+        // Image upload
+        const imageUploadArea = document.getElementById('imageUploadArea');
+        const imageInput = document.getElementById('imageInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const previewImg = imagePreview.querySelector('img');
+        const removeImageBtn = document.getElementById('removeImage');
+
+        imageUploadArea.addEventListener('click', function() {
+            imageInput.click();
+        });
+
+        imageInput.addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                };
+
+                reader.readAsDataURL(file);
+            }
+        });
+
+        removeImageBtn.addEventListener('click', function() {
+            imageInput.value = '';
+            imagePreview.style.display = 'none';
+            previewImg.src = '';
+        });
+
+        // Drag and drop
+        imageUploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            this.style.background = 'rgba(255,255,255,0.08)';
+        });
+
+        imageUploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            this.style.background = '';
+        });
+
+        imageUploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            this.style.background = '';
+
+            const files = e.dataTransfer.files;
+            if (files.length > 0 && files[0].type.startsWith('image/')) {
+                imageInput.files = files;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                };
+                reader.readAsDataURL(files[0]);
+            }
+        });
+
+        // Form validation
+        document.getElementById('linkForm').addEventListener('submit', function(e) {
+            const urlInput = document.getElementById('id_url');
+            if (urlInput.value && !urlInput.value.startsWith('http')) {
+                urlInput.value = 'https://' + urlInput.value;
+            }
+        });
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,959 @@
+{% extends 'app/base.html' %}
+{% load static %}
+
+{% block title %}Ro'yxatdan o'tish | iPage.uz{% endblock %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+        --primary: #6366f1;
+        --secondary: #8b5cf6;
+        --accent: #ec4899;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #ef4444;
+        --glass-bg: rgba(255, 255, 255, 0.08);
+        --glass-border: rgba(255, 255, 255, 0.12);
+        --glass-blur: blur(16px);
+    }
+
+    .register-page {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+        padding: 2rem 0;
+    }
+
+    /* Animated background */
+    .register-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at 20% 40%, rgba(99,102,241,0.2) 0%, transparent 50%),
+                    radial-gradient(circle at 80% 60%, rgba(139,92,246,0.2) 0%, transparent 50%),
+                    radial-gradient(circle at 40% 80%, rgba(236,72,153,0.1) 0%, transparent 40%);
+        z-index: -1;
+        animation: bgMove 20s ease infinite;
+    }
+
+    @keyframes bgMove {
+        0%, 100% { transform: scale(1); opacity: 0.8; }
+        50% { transform: scale(1.1); opacity: 1; }
+    }
+
+    /* Floating shapes */
+    .floating-shape {
+        position: absolute;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border-radius: 50%;
+        filter: blur(60px);
+        opacity: 0.3;
+        z-index: -1;
+    }
+
+    .shape-1 {
+        width: 300px;
+        height: 300px;
+        top: -100px;
+        right: -100px;
+        animation: float1 15s ease infinite;
+    }
+
+    .shape-2 {
+        width: 200px;
+        height: 200px;
+        bottom: -50px;
+        left: -50px;
+        background: linear-gradient(135deg, var(--secondary), var(--accent));
+        animation: float2 20s ease infinite;
+    }
+
+    @keyframes float1 {
+        0%, 100% { transform: translate(0, 0); }
+        50% { transform: translate(50px, 50px); }
+    }
+
+    @keyframes float2 {
+        0%, 100% { transform: translate(0, 0); }
+        50% { transform: translate(-30px, -30px); }
+    }
+
+    /* Register card */
+    .register-card {
+        background: rgba(15, 23, 42, 0.7);
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--glass-border);
+        border-radius: 48px;
+        padding: 2.5rem;
+        box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.5);
+        position: relative;
+        overflow: hidden;
+        transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .register-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 40px 80px -15px rgba(0, 0, 0, 0.6);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .register-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
+        animation: rotate 30s linear infinite;
+    }
+
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    /* Header */
+    .register-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        position: relative;
+        z-index: 10;
+    }
+
+    .register-header .logo-icon {
+        width: 70px;
+        height: 70px;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1rem;
+        box-shadow: 0 15px 30px -8px rgba(99, 102, 241, 0.5);
+        animation: pulseIcon 2s infinite;
+    }
+
+    @keyframes pulseIcon {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .logo-icon i {
+        font-size: 35px;
+        color: white;
+    }
+
+    .register-header h2 {
+        font-size: 2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #fff, #e0e7ff);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 0.3rem;
+        font-family: 'Outfit', sans-serif;
+    }
+
+    .register-header p {
+        color: rgba(255,255,255,0.6);
+        font-size: 0.95rem;
+    }
+
+    /* Progress bar */
+    .register-progress {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 2rem;
+        position: relative;
+        z-index: 10;
+    }
+
+    .progress-step {
+        flex: 1;
+        text-align: center;
+        position: relative;
+    }
+
+    .progress-step::before {
+        content: '';
+        position: absolute;
+        top: 15px;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: rgba(255,255,255,0.1);
+        z-index: -1;
+    }
+
+    .progress-step:first-child::before {
+        left: 50%;
+        width: 50%;
+    }
+
+    .progress-step:last-child::before {
+        width: 50%;
+    }
+
+    .step-circle {
+        width: 32px;
+        height: 32px;
+        background: rgba(255,255,255,0.1);
+        border: 2px solid rgba(255,255,255,0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 0.5rem;
+        color: rgba(255,255,255,0.5);
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .progress-step.active .step-circle {
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        border-color: white;
+        color: white;
+        box-shadow: 0 5px 15px -5px rgba(99, 102, 241, 0.5);
+    }
+
+    .progress-step.completed .step-circle {
+        background: var(--success);
+        border-color: white;
+        color: white;
+    }
+
+    .step-label {
+        font-size: 0.8rem;
+        color: rgba(255,255,255,0.5);
+    }
+
+    .progress-step.active .step-label {
+        color: white;
+    }
+
+    /* Form */
+    .register-form {
+        position: relative;
+        z-index: 10;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+        color: #e2e8f0;
+        font-size: 0.9rem;
+        letter-spacing: 0.3px;
+    }
+
+    .form-label i {
+        color: var(--primary);
+        margin-right: 0.5rem;
+        width: 18px;
+    }
+
+    .input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .input-icon {
+        position: absolute;
+        left: 1rem;
+        color: rgba(255,255,255,0.4);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        z-index: 10;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 0.9rem 1rem 0.9rem 2.8rem;
+        background: rgba(0, 0, 0, 0.3);
+        border: 2px solid rgba(255, 255, 255, 0.08);
+        border-radius: 30px;
+        color: white;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: rgba(0, 0, 0, 0.4);
+        box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+    }
+
+    .form-control:focus + .input-icon {
+        color: var(--primary);
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.3);
+        font-style: italic;
+        font-size: 0.9rem;
+    }
+
+    /* Password strength */
+    .password-strength {
+        margin-top: 0.5rem;
+    }
+
+    .strength-bars {
+        display: flex;
+        gap: 0.3rem;
+        margin-bottom: 0.3rem;
+    }
+
+    .strength-bar {
+        flex: 1;
+        height: 4px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 4px;
+        transition: all 0.3s ease;
+    }
+
+    .strength-bar.active {
+        background: var(--primary);
+    }
+
+    .strength-bar.weak { background: var(--danger); }
+    .strength-bar.medium { background: var(--warning); }
+    .strength-bar.strong { background: var(--success); }
+
+    .strength-text {
+        font-size: 0.8rem;
+        color: rgba(255,255,255,0.5);
+    }
+
+    /* Password requirements */
+    .password-requirements {
+        background: rgba(0,0,0,0.2);
+        border-radius: 16px;
+        padding: 0.8rem;
+        margin-top: 0.5rem;
+        font-size: 0.85rem;
+    }
+
+    .requirement-item {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.3rem 0;
+        color: rgba(255,255,255,0.6);
+    }
+
+    .requirement-item i {
+        width: 16px;
+        font-size: 0.8rem;
+    }
+
+    .requirement-item.valid {
+        color: var(--success);
+    }
+
+    .requirement-item.invalid {
+        color: var(--danger);
+    }
+
+    /* Password toggle */
+    .password-toggle {
+        position: absolute;
+        right: 1rem;
+        color: rgba(255,255,255,0.4);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        z-index: 10;
+    }
+
+    .password-toggle:hover {
+        color: var(--primary);
+    }
+
+    /* Terms checkbox */
+    .terms-check {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.8rem;
+        margin: 1.5rem 0;
+    }
+
+    .terms-check input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        margin-top: 0.2rem;
+        accent-color: var(--primary);
+        cursor: pointer;
+    }
+
+    .terms-check label {
+        color: rgba(255,255,255,0.7);
+        font-size: 0.9rem;
+        line-height: 1.5;
+        cursor: pointer;
+    }
+
+    .terms-check a {
+        color: var(--primary);
+        text-decoration: none;
+    }
+
+    .terms-check a:hover {
+        text-decoration: underline;
+    }
+
+    /* Register button */
+    .btn-register {
+        width: 100%;
+        padding: 1rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1rem;
+        transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.8rem;
+        cursor: pointer;
+        background: linear-gradient(135deg, var(--primary), var(--secondary));
+        color: white;
+        box-shadow: 0 15px 30px -8px rgba(99, 102, 241, 0.5);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-register::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+        transition: left 0.5s ease;
+    }
+
+    .btn-register:hover::before {
+        left: 100%;
+    }
+
+    .btn-register:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 20px 40px -8px rgba(99, 102, 241, 0.7);
+    }
+
+    .btn-register i {
+        transition: transform 0.3s ease;
+    }
+
+    .btn-register:hover i {
+        transform: translateX(5px);
+    }
+
+    /* Divider */
+    .divider {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin: 1.5rem 0;
+        color: rgba(255,255,255,0.4);
+    }
+
+    .divider-line {
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    }
+
+    .divider-text {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+    }
+
+    /* Social register */
+    .social-register {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.8rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .btn-social {
+        padding: 0.7rem;
+        border-radius: 40px;
+        font-weight: 500;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(255,255,255,0.1);
+        background: rgba(255,255,255,0.05);
+        color: white;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        backdrop-filter: blur(8px);
+    }
+
+    .btn-social:hover {
+        background: rgba(255,255,255,0.1);
+        transform: translateY(-2px);
+        border-color: rgba(255,255,255,0.2);
+    }
+
+    /* Login link */
+    .login-link {
+        text-align: center;
+        margin-top: 1.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        color: rgba(255,255,255,0.7);
+    }
+
+    .login-link a {
+        color: var(--primary);
+        text-decoration: none;
+        font-weight: 600;
+        margin-left: 0.3rem;
+        transition: all 0.3s ease;
+    }
+
+    .login-link a:hover {
+        color: var(--secondary);
+        text-decoration: underline;
+    }
+
+    /* Error messages */
+    .error-message {
+        background: rgba(239, 68, 68, 0.15);
+        border: 1px solid rgba(239, 68, 68, 0.3);
+        border-radius: 16px;
+        padding: 0.8rem;
+        color: #fecaca;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+    }
+
+    .field-error {
+        color: var(--danger);
+        font-size: 0.8rem;
+        margin-top: 0.3rem;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .register-card {
+            padding: 1.8rem;
+            border-radius: 32px;
+        }
+
+        .register-header h2 {
+            font-size: 1.8rem;
+        }
+
+        .social-register {
+            grid-template-columns: 1fr;
+        }
+
+        .progress-step .step-label {
+            display: none;
+        }
+    }
+</style>
+
+<div class="register-page">
+    <div class="floating-shape shape-1"></div>
+    <div class="floating-shape shape-2"></div>
+    <div class="register-bg"></div>
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="register-card">
+                    <!-- Header -->
+                    <div class="register-header">
+                        <div class="logo-icon">
+                            <i class="fas fa-crown"></i>
+                        </div>
+                        <h2>Hisob yaratish</h2>
+                        <p>Bir necha daqiqada profilingizni yarating</p>
+                    </div>
+
+                    <!-- Progress Steps -->
+                    <div class="register-progress">
+                        <div class="progress-step active">
+                            <div class="step-circle">1</div>
+                            <div class="step-label">Ma'lumotlar</div>
+                        </div>
+                        <div class="progress-step">
+                            <div class="step-circle">2</div>
+                            <div class="step-label">Profil</div>
+                        </div>
+                        <div class="progress-step">
+                            <div class="step-circle">3</div>
+                            <div class="step-label">Linklar</div>
+                        </div>
+                    </div>
+
+                    <!-- Non-field errors -->
+                    {% if form.non_field_errors %}
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-circle"></i>
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <!-- Register form -->
+                    <form method="post" class="register-form" id="registerForm">
+                        {% csrf_token %}
+
+                        <!-- Username field -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user"></i>
+                                Username
+                            </label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-user input-icon"></i>
+                                {{ form.username }}
+                            </div>
+                            {% if form.username.errors %}
+                                <div class="field-error">
+                                    <i class="fas fa-times-circle"></i>
+                                    {{ form.username.errors.0 }}
+                                </div>
+                            {% endif %}
+                            <small class="text-muted">Faqat harflar, raqamlar va @/./+/-/_</small>
+                        </div>
+
+                        <!-- Email field -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-envelope"></i>
+                                Email
+                            </label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-envelope input-icon"></i>
+                                {{ form.email }}
+                            </div>
+                            {% if form.email.errors %}
+                                <div class="field-error">
+                                    <i class="fas fa-times-circle"></i>
+                                    {{ form.email.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Password field -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-lock"></i>
+                                Parol
+                            </label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-lock input-icon"></i>
+                                {{ form.password1 }}
+                                <i class="fas fa-eye password-toggle" id="togglePassword1"></i>
+                            </div>
+
+                            <!-- Password strength -->
+                            <div class="password-strength" id="passwordStrength">
+                                <div class="strength-bars">
+                                    <div class="strength-bar" id="bar1"></div>
+                                    <div class="strength-bar" id="bar2"></div>
+                                    <div class="strength-bar" id="bar3"></div>
+                                    <div class="strength-bar" id="bar4"></div>
+                                </div>
+                                <span class="strength-text" id="strengthText">Parol kuchliligi</span>
+                            </div>
+
+                            <!-- Password requirements -->
+                            <div class="password-requirements" id="passwordRequirements">
+                                <div class="requirement-item" id="req-length">
+                                    <i class="fas fa-circle"></i>
+                                    Kamida 8 belgi
+                                </div>
+                                <div class="requirement-item" id="req-upper">
+                                    <i class="fas fa-circle"></i>
+                                    Kamida 1 ta katta harf
+                                </div>
+                                <div class="requirement-item" id="req-lower">
+                                    <i class="fas fa-circle"></i>
+                                    Kamida 1 ta kichik harf
+                                </div>
+                                <div class="requirement-item" id="req-digit">
+                                    <i class="fas fa-circle"></i>
+                                    Kamida 1 ta raqam
+                                </div>
+                            </div>
+
+                            {% if form.password1.errors %}
+                                <div class="field-error">
+                                    <i class="fas fa-times-circle"></i>
+                                    {{ form.password1.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Confirm Password field -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-lock"></i>
+                                Parolni tasdiqlash
+                            </label>
+                            <div class="input-wrapper">
+                                <i class="fas fa-lock input-icon"></i>
+                                {{ form.password2 }}
+                                <i class="fas fa-eye password-toggle" id="togglePassword2"></i>
+                            </div>
+                            {% if form.password2.errors %}
+                                <div class="field-error">
+                                    <i class="fas fa-times-circle"></i>
+                                    {{ form.password2.errors.0 }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Terms and conditions -->
+                        <div class="terms-check">
+                            <input type="checkbox" name="terms" id="terms" required>
+                            <label for="terms">
+                                <a href="#">Foydalanish shartlari</a> va
+                                <a href="#">Maxfiylik siyosati</a> bilan tanishdim va roziman
+                            </label>
+                        </div>
+
+                        <!-- Register button -->
+                        <button type="submit" class="btn-register" id="registerBtn">
+                            <span>Ro'yxatdan o'tish</span>
+                            <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </form>
+
+                    <!-- Divider -->
+                    <div class="divider">
+                        <span class="divider-line"></span>
+                        <span class="divider-text">yoki</span>
+                        <span class="divider-line"></span>
+                    </div>
+
+                    <!-- Social register -->
+                    <div class="social-register">
+                        <a href="#" class="btn-social">
+                            <i class="fab fa-google"></i>
+                            <span>Google</span>
+                        </a>
+                        <a href="#" class="btn-social">
+                            <i class="fab fa-github"></i>
+                            <span>GitHub</span>
+                        </a>
+                    </div>
+
+                    <!-- Login link -->
+                    <div class="login-link">
+                        <span>Hisobingiz bormi?</span>
+                        <a href="{% url 'app:login' %}">
+                            Kirish
+                            <i class="fas fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Password toggle
+    const togglePassword1 = document.getElementById('togglePassword1');
+    const togglePassword2 = document.getElementById('togglePassword2');
+    const password1 = document.getElementById('id_password1');
+    const password2 = document.getElementById('id_password2');
+
+    if (togglePassword1 && password1) {
+        togglePassword1.addEventListener('click', function() {
+            const type = password1.getAttribute('type') === 'password' ? 'text' : 'password';
+            password1.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+    }
+
+    if (togglePassword2 && password2) {
+        togglePassword2.addEventListener('click', function() {
+            const type = password2.getAttribute('type') === 'password' ? 'text' : 'password';
+            password2.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+    }
+
+    // Password strength checker
+    if (password1) {
+        password1.addEventListener('input', function() {
+            const password = this.value;
+            const strength = checkPasswordStrength(password);
+            updateStrengthUI(strength);
+            checkRequirements(password);
+        });
+    }
+
+    function checkPasswordStrength(password) {
+        let score = 0;
+
+        if (password.length >= 8) score++;
+        if (password.length >= 12) score++;
+        if (/[A-Z]/.test(password)) score++;
+        if (/[a-z]/.test(password)) score++;
+        if (/[0-9]/.test(password)) score++;
+        if (/[^A-Za-z0-9]/.test(password)) score++;
+
+        if (score <= 2) return 'weak';
+        if (score <= 4) return 'medium';
+        return 'strong';
+    }
+
+    function updateStrengthUI(strength) {
+        const bars = document.querySelectorAll('.strength-bar');
+        const strengthText = document.getElementById('strengthText');
+
+        bars.forEach(bar => {
+            bar.className = 'strength-bar';
+        });
+
+        if (strength === 'weak') {
+            bars[0].classList.add('weak');
+            strengthText.textContent = 'Zaif parol';
+            strengthText.style.color = '#ef4444';
+        } else if (strength === 'medium') {
+            bars[0].classList.add('medium');
+            bars[1].classList.add('medium');
+            strengthText.textContent = 'Oʻrtacha parol';
+            strengthText.style.color = '#f59e0b';
+        } else {
+            bars[0].classList.add('strong');
+            bars[1].classList.add('strong');
+            bars[2].classList.add('strong');
+            bars[3].classList.add('strong');
+            strengthText.textContent = 'Kuchli parol';
+            strengthText.style.color = '#10b981';
+        }
+    }
+
+    function checkRequirements(password) {
+        const reqLength = document.getElementById('req-length');
+        const reqUpper = document.getElementById('req-upper');
+        const reqLower = document.getElementById('req-lower');
+        const reqDigit = document.getElementById('req-digit');
+
+        // Length check
+        if (password.length >= 8) {
+            reqLength.classList.add('valid');
+            reqLength.classList.remove('invalid');
+            reqLength.querySelector('i').className = 'fas fa-check-circle';
+        } else {
+            reqLength.classList.add('invalid');
+            reqLength.classList.remove('valid');
+            reqLength.querySelector('i').className = 'fas fa-times-circle';
+        }
+
+        // Uppercase check
+        if (/[A-Z]/.test(password)) {
+            reqUpper.classList.add('valid');
+            reqUpper.classList.remove('invalid');
+            reqUpper.querySelector('i').className = 'fas fa-check-circle';
+        } else {
+            reqUpper.classList.add('invalid');
+            reqUpper.classList.remove('valid');
+            reqUpper.querySelector('i').className = 'fas fa-times-circle';
+        }
+
+        // Lowercase check
+        if (/[a-z]/.test(password)) {
+            reqLower.classList.add('valid');
+            reqLower.classList.remove('invalid');
+            reqLower.querySelector('i').className = 'fas fa-check-circle';
+        } else {
+            reqLower.classList.add('invalid');
+            reqLower.classList.remove('valid');
+            reqLower.querySelector('i').className = 'fas fa-times-circle';
+        }
+
+        // Digit check
+        if (/[0-9]/.test(password)) {
+            reqDigit.classList.add('valid');
+            reqDigit.classList.remove('invalid');
+            reqDigit.querySelector('i').className = 'fas fa-check-circle';
+        } else {
+            reqDigit.classList.add('invalid');
+            reqDigit.classList.remove('valid');
+            reqDigit.querySelector('i').className = 'fas fa-times-circle';
+        }
+    }
+
+    // Form validation
+    const registerForm = document.getElementById('registerForm');
+    const registerBtn = document.getElementById('registerBtn');
+    const termsCheck = document.getElementById('terms');
+
+    if (registerForm) {
+        registerForm.addEventListener('submit', function(e) {
+            const username = document.getElementById('id_username')?.value;
+            const email = document.getElementById('id_email')?.value;
+            const password = document.getElementById('id_password1')?.value;
+            const password2 = document.getElementById('id_password2')?.value;
+
+            if (!username || !email || !password || !password2) {
+                e.preventDefault();
+                alert('Iltimos, barcha maydonlarni to\'ldiring!');
+                return;
+            }
+
+            if (password !== password2) {
+                e.preventDefault();
+                alert('Parollar mos kelmadi!');
+                return;
+            }
+
+            if (!termsCheck.checked) {
+                e.preventDefault();
+                alert('Foydalanish shartlarini qabul qilishingiz kerak!');
+                return;
+            }
+
+            // Show loading state
+            registerBtn.classList.add('loading');
+            registerBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Ro\'yxatdan o\'tish...</span>';
+        });
+    }
+
+    // Auto-hide messages
+    setTimeout(() => {
+        const messages = document.querySelectorAll('.error-message, .field-error');
+        messages.forEach(msg => {
+            msg.style.transition = 'opacity 0.5s ease';
+            msg.style.opacity = '0';
+            setTimeout(() => msg.remove(), 500);
+        });
+    }, 5000);
+</script>
+{% endblock %}
